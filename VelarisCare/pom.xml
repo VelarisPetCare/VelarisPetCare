@@ -7,7 +7,6 @@
     <groupId>dobackaofront</groupId>
     <artifactId>VelarisCare</artifactId>
     <version>1.0-SNAPSHOT</version>
-
     <properties>
         <maven.compiler.source>26</maven.compiler.source>
         <maven.compiler.target>26</maven.compiler.target>
