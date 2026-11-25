@@ -1,0 +1,139 @@
+package br.com.velarescare.model.Controller;
+
+/**
+ * Controller da tela de sugestão de estabelecimento.
+ */
+import br.com.velarescare.model.Model.Estabelecimento;
+import br.com.velarescare.model.Repository.EstabelecimentoRepository;
+import java.sql.Connection;
+import java.sql.SQLException;
+
+public class SugestaoController {
+
+    /*
+    Criação de um objeto da classe Repository 
+    dentro do controller para pegar os métodos 
+    publicos da propria classe
+     */
+    private EstabelecimentoRepository repository = new EstabelecimentoRepository();
+
+    /*
+    Aqui validando se os  atributos de Estabelecimento 
+    existe e retornando se é true ou false
+     */
+    public boolean validarEstabelecimento(Estabelecimento estabelecimento) {
+
+        if (estabelecimento.getNome() == null
+                || estabelecimento.getNome().trim().equals("")) {
+            return false;
+        }
+
+        if (estabelecimento.getCategoria() == null
+                || estabelecimento.getCategoria().equals("Selecione")
+                || estabelecimento.getCategoria().trim().equals("")) {
+            return false;
+        }
+
+        if (estabelecimento.getBairro() == null
+                || estabelecimento.getBairro().trim().equals("")) {
+            return false;
+        }
+
+        if (estabelecimento.getEndereco() == null
+                || estabelecimento.getEndereco().trim().equals("")) {
+            return false;
+        }
+
+        if (estabelecimento.getTelefone() == null
+                || estabelecimento.getTelefone().trim().equals("")) {
+            return false;
+        }
+
+        if (estabelecimento.getHorarioFuncionamento() == null
+                || estabelecimento.getHorarioFuncionamento().trim().equals("")) {
+            return false;
+        }
+
+        if (estabelecimento.getDescricao() == null
+                || estabelecimento.getDescricao().trim().equals("")) {
+            return false;
+        }
+
+        return true;
+    }
+
+    public boolean validarFotografias(Estabelecimento estabelecimento) {
+
+        // Recuperar o array de fotografias do Model
+        byte[][] fotos = estabelecimento.getFotografias();
+
+        // Verificar a estrutura do array
+        if (fotos == null || fotos.length != 4) {
+            return false;
+        }
+
+        // Validar cada fotografia
+        for (int i = 0; i < fotos.length; i++) {
+
+            if (fotos[i] != null) {
+
+                // Verificar se a fotografia está vazia
+                if (fotos[i].length == 0) {
+                    return false;
+                }
+
+                // Verificar o tamanho máximo permitido
+                if (fotos[i].length > 5 * 1024 * 1024) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    public boolean cadastrarEstabelecimento(
+            Estabelecimento estabelecimento,
+            Connection conexao) throws SQLException {
+
+        // Validar os dados do estabelecimento
+        if (validarEstabelecimento(estabelecimento) == false) {
+            return false;
+        }
+
+        // Validar as fotografias
+        if (validarFotografias(estabelecimento) == false) {
+            return false;
+        }
+
+        // Desativar a confirmação automática do banco
+        conexao.setAutoCommit(false);
+
+        try {
+
+            // Cadastrar o estabelecimento e recuperar o ID
+            int id = repository.cadastrarEstabelecimento(
+                    estabelecimento, conexao);
+
+            // Cadastrar as fotografias utilizando o ID recuperado
+            repository.cadastrarFotografias(
+                    id, estabelecimento.getFotografias(), conexao);
+
+            // Confirmar as operações realizadas no banco
+            conexao.commit();
+
+            // Atribuir o ID ao Model
+            estabelecimento.setIdEstabelecimento(id);
+
+            return true;
+
+        } catch (SQLException e) {
+
+            // Desfazer as operações em caso de erro
+            conexao.rollback();
+
+            // Encaminhar o erro para a View
+            throw e;
+        }
+    }
+}
