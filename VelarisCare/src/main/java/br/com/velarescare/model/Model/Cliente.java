@@ -2,12 +2,17 @@ package br.com.velarescare.model.Model;
 
 public class Cliente extends Pessoa {
 
-    public Cliente(int id, String nome, String email, String telefone) {
+    // Construtor para recuperar clientes do banco
+    public Cliente(int id, String nome, String email,
+            String telefone) {
+
         super(id, nome, email, telefone);
     }
 
-    @Override
-    public String toString() {
-        return "Cliente {Id: " + getId() + "Nome: " + getNome() + "Email: " + getEmail() + "Telefone: " + getTelefone() + "}";
+    // Construtor para cadastrar novos clientes
+    public Cliente(String nome, String email,
+            String telefone) {
+
+        super(0, nome, email, telefone);
     }
 }
