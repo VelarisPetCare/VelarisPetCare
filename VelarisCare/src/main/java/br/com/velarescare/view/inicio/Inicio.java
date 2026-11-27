@@ -2,7 +2,11 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
-package View;
+package br.com.velarescare.view.inicio;
+
+import br.com.velarescare.view.agendamento.TelaMeusAgendamentos;
+import br.com.velarescare.view.busca.BuscarServicos;
+import br.com.velarescare.view.sugestao.TelaCadastroEstabelecimento;
 
 /**
  *
@@ -32,6 +36,7 @@ public class Inicio extends javax.swing.JFrame {
         jLabel1 = new javax.swing.JLabel();
         jButton2 = new javax.swing.JButton();
         btnBuscarServicos = new javax.swing.JButton();
+        btnMeusAgendamentos = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -48,6 +53,7 @@ public class Inicio extends javax.swing.JFrame {
         jButton2.setForeground(new java.awt.Color(149, 97, 203));
         jButton2.setText("CADASTRE SUA EMPRESA");
         jButton2.setBorder(null);
+        jButton2.addActionListener(this::jButton2ActionPerformed);
 
         btnBuscarServicos.setBackground(new java.awt.Color(232, 228, 242));
         btnBuscarServicos.setFont(new java.awt.Font("Comic Sans MS", 1, 18)); // NOI18N
@@ -57,6 +63,13 @@ public class Inicio extends javax.swing.JFrame {
         btnBuscarServicos.setRequestFocusEnabled(false);
         btnBuscarServicos.setRolloverEnabled(false);
         btnBuscarServicos.addActionListener(this::btnBuscarServicosActionPerformed);
+
+        btnMeusAgendamentos.setBackground(new java.awt.Color(232, 228, 242));
+        btnMeusAgendamentos.setFont(new java.awt.Font("Comic Sans MS", 1, 18)); // NOI18N
+        btnMeusAgendamentos.setForeground(new java.awt.Color(149, 97, 203));
+        btnMeusAgendamentos.setText("MEUS AGENDAMENTOS");
+        btnMeusAgendamentos.setBorder(null);
+        btnMeusAgendamentos.addActionListener(this::btnMeusAgendamentosActionPerformed);
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -71,7 +84,10 @@ public class Inicio extends javax.swing.JFrame {
                         .addContainerGap()
                         .addComponent(btnBuscarServicos, javax.swing.GroupLayout.PREFERRED_SIZE, 264, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jButton2)))
+                        .addComponent(jButton2))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(btnMeusAgendamentos, javax.swing.GroupLayout.PREFERRED_SIZE, 264, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(16, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
@@ -85,7 +101,10 @@ public class Inicio extends javax.swing.JFrame {
                         .addComponent(btnBuscarServicos))
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGap(42, 42, 42)
-                        .addComponent(jButton2)))
+                        .addComponent(jButton2))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(90, 90, 90)
+                        .addComponent(btnMeusAgendamentos)))
                 .addContainerGap(322, Short.MAX_VALUE))
         );
 
@@ -115,6 +134,22 @@ public class Inicio extends javax.swing.JFrame {
        // this.dispose();
     }//GEN-LAST:event_btnBuscarServicosActionPerformed
 
+    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+        // Abre o cadastro de estabelecimentos (sugestão de empresa).
+        TelaCadastroEstabelecimento tela = new TelaCadastroEstabelecimento();
+        tela.setVisible(true);
+    }//GEN-LAST:event_jButton2ActionPerformed
+
+    private void btnMeusAgendamentosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMeusAgendamentosActionPerformed
+        // Abre a lista de agendamentos do cliente que está logado.
+        TelaMeusAgendamentos tela = new TelaMeusAgendamentos();
+
+        // Se o cliente não estiver logado, a tela já se fecha sozinha.
+        if (tela.isDisplayable()) {
+            tela.setVisible(true);
+        }
+    }//GEN-LAST:event_btnMeusAgendamentosActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -142,6 +177,7 @@ public class Inicio extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBuscarServicos;
+    private javax.swing.JButton btnMeusAgendamentos;
     private javax.swing.JButton jButton2;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;

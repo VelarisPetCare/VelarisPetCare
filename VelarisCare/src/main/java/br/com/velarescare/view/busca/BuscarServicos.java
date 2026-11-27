@@ -2,10 +2,13 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
-package View;
+package br.com.velarescare.view.busca;
 
-import Controller.ServicoController;
-import Model.Servicos;
+import br.com.velarescare.model.Controller.ServicoController;
+import br.com.velarescare.model.Model.Estabelecimento;
+import br.com.velarescare.view.descricaopetshop.TelaDescricaoPetshop;
+import persistencia.ConexaoDB;
+import java.sql.Connection;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
@@ -21,7 +24,9 @@ public class BuscarServicos extends javax.swing.JFrame {
     /**
      * Creates new form BuscarServicos
      */
-    private ArrayList<Servicos> servicosExibidos = new ArrayList<>();
+    // Guarda os estabelecimentos que estão aparecendo na tabela,
+    // na mesma ordem das linhas. Assim sabemos qual foi clicado.
+    private ArrayList<Estabelecimento> servicosExibidos = new ArrayList<>();
      private final ServicoController controller;
      
     public BuscarServicos() {
@@ -30,16 +35,30 @@ public class BuscarServicos extends javax.swing.JFrame {
         controller = new ServicoController();
         
         setLocationRelativeTo(null);
+
+        // Fecha só esta janela, sem encerrar o sistema inteiro.
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+
+        // Opção para não filtrar por bairro. Ela fica em primeiro
+        // e já vem selecionada.
+        cmbBairro.insertItemAt("Todos os bairros", 0);
+        cmbBairro.setSelectedIndex(0);
+
+        // Impede que o cliente edite as células da tabela.
+        tblServicos.setDefaultEditor(Object.class, null);
+
+        // Já mostra todos os estabelecimentos quando a tela abre.
+        buscarPorCategoria("Todas as categorias");
     }
     
-    private void preencherTabela(ArrayList<Servicos> lista){
+    private void preencherTabela(ArrayList<Estabelecimento> lista){
         servicosExibidos = new ArrayList<>(lista);
         
         DefaultTableModel modelo = (DefaultTableModel) tblServicos.getModel();
         
         modelo.setRowCount(0);
         
-        for(Servicos servico : servicosExibidos){
+        for(Estabelecimento servico : servicosExibidos){
             Object[] linha = {
                 servico.getNome(), servico.getCategoria(), servico.getBairro()
             };
@@ -51,13 +70,15 @@ public class BuscarServicos extends javax.swing.JFrame {
     }
     
     private void buscarPorCategoria(String categoria){
-            try{
+            // Abre a conexão só durante a busca e fecha logo em seguida.
+            try (Connection conexao = ConexaoDB.getConexao()) {
                 String bairro = cmbBairro.getSelectedItem().toString();
+                String nome = txtBuscarServicos.getText();
                 
-                ArrayList<Servicos> resultados = controller.filtrarCategoria(categoria, bairro);
+                ArrayList<Estabelecimento> resultados = controller.buscar(nome, bairro, categoria, conexao);
                 preencherTabela(resultados);
                     if(resultados.isEmpty()){
-                        JOptionPane.showMessageDialog(this, "Nenhum serviço encontrado para" + categoria + "no bairro selecionado.");
+                        JOptionPane.showMessageDialog(this, "Nenhum serviço encontrado para " + categoria + " no bairro selecionado.");
                     }
 
             }catch(Exception erro){
@@ -333,9 +354,9 @@ public class BuscarServicos extends javax.swing.JFrame {
 
    
     private void txtBuscarServicosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBuscarServicosActionPerformed
-        // TODO add your handling code here:
-        
-        
+        // Quando o cliente aperta Enter no campo de busca, procura pelo nome
+        // usando a categoria escolhida no combo.
+        buscarPorCategoria(cmbCategoria.getSelectedItem().toString());
     }//GEN-LAST:event_txtBuscarServicosActionPerformed
 
     private void btnBanhoTosaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBanhoTosaActionPerformed
@@ -345,7 +366,8 @@ public class BuscarServicos extends javax.swing.JFrame {
 
     private void btnClinicaVeterinariaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClinicaVeterinariaActionPerformed
         // TODO add your handling code here:
-        buscarPorCategoria("Clinica Veterinaria");
+        // Escrito igual ao valor salvo no banco (com acento).
+        buscarPorCategoria("Clínica Veterinária");
     }//GEN-LAST:event_btnClinicaVeterinariaActionPerformed
 
     private void btnHotelPetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHotelPetActionPerformed
@@ -377,12 +399,22 @@ public class BuscarServicos extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Selecione um serviço na tabela.");
                 return;
             }
-        int indice = tblServicos.convertColumnIndexToModel(linha);
-        Servicos servico = servicosExibidos.get(indice);
+        // Converte a linha clicada para a posição real na lista
+        // (caso a tabela esteja ordenada de outro jeito).
+        int indice = tblServicos.convertRowIndexToModel(linha);
+        Estabelecimento servico = servicosExibidos.get(indice);
         
-        JOptionPane.showMessageDialog(this, servico.exibirDetalhes(),"Detalhe do Serviço", JOptionPane.INFORMATION_MESSAGE);
+        // Abre a tela de descrição passando o ID do estabelecimento.
+        // A busca no banco já terminou aqui, então a nova tela pode
+        // usar a conexão sem atrapalhar esta.
+        TelaDescricaoPetshop tela = new TelaDescricaoPetshop(servico.getIdEstabelecimento());
+
+        // Se deu erro ao carregar, a própria tela já se fechou.
+        if (tela.isDisplayable()) {
+            tela.setVisible(true);
+        }
         }catch(Exception erro){
-            JOptionPane.showInternalMessageDialog(this, "Erro ao abrir detalhes: " + erro.getMessage());
+            JOptionPane.showMessageDialog(this, "Erro ao abrir detalhes: " + erro.getMessage());
         }
         
     }//GEN-LAST:event_btnVerDetalhesActionPerformed
