@@ -1,0 +1,618 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
+package br.com.velarescare.view.agendamento;
+
+import br.com.velarescare.model.Model.Agendamento;
+import br.com.velarescare.model.Model.Cliente;
+import br.com.velarescare.model.Model.Estabelecimento;
+import br.com.velarescare.model.Controller.AgendamentoController;
+import br.com.velarescare.model.Sessao.SessaoCliente;
+
+import persistencia.ConexaoDB;
+import java.sql.Connection;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+
+import javax.imageio.ImageIO;
+import javax.swing.JOptionPane;
+import javax.swing.text.MaskFormatter;
+import javax.swing.text.DefaultFormatterFactory;
+import java.text.ParseException;
+
+/**
+ *
+ * @author arthur
+ */
+public class TelaAgendamento extends javax.swing.JFrame {
+
+    // O estabelecimento escolhido na tela de descrição
+    // e o cliente que está logado. Ficam guardados aqui para
+    // o botão Confirmar conseguir usar depois.
+    private Estabelecimento estabelecimento;
+    private Cliente cliente;
+
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaAgendamento.class.getName());
+
+    /**
+     * Creates new form TelaAgendamento
+     */
+    public TelaAgendamento() {
+
+        initComponents();
+
+        setLocationRelativeTo(null);
+        setResizable(false);
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+
+        // O nome do cliente vem da sessão, então não pode ser editado
+        txtCliente.setEditable(false);
+
+        // Só libera o botão depois que os dados forem carregados
+        btnConfirmar.setEnabled(false);
+
+        // Configurar a máscara da data no formato DD/MM/AAAA.
+        // Os "#" aceitam somente números e o "_" mostra o que falta digitar.
+        try {
+
+            MaskFormatter mascara = new MaskFormatter("##/##/####");
+
+            mascara.setPlaceholderCharacter('_');
+
+            txtData.setFormatterFactory(
+                    new DefaultFormatterFactory(mascara));
+
+            // PERSIST mantém o que foi digitado mesmo quando o campo perde o foco
+            txtData.setFocusLostBehavior(
+                    javax.swing.JFormattedTextField.PERSIST);
+
+        } catch (ParseException e) {
+
+            throw new IllegalStateException(e);
+        }
+
+        // Observação: os horários do combo são só uma sugestão por enquanto.
+        // O estabelecimento ainda precisa confirmar o agendamento.
+    }
+
+    // Construtor usado pela TelaDescricaoPetshop.
+    // Recebe o estabelecimento que o cliente escolheu.
+    public TelaAgendamento(Estabelecimento estabelecimento) {
+
+        this();
+
+        // Verificar se o cliente está autenticado
+        if (SessaoCliente.estaLogado() == false) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Realize o login para agendar um serviço!");
+
+            dispose();
+            return;
+        }
+
+        // Verificar o estabelecimento recebido
+        if (estabelecimento == null
+                || estabelecimento.getIdEstabelecimento() <= 0) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Estabelecimento inválido!");
+
+            dispose();
+            return;
+        }
+
+        // Armazenar os objetos
+        this.estabelecimento = estabelecimento;
+        this.cliente = SessaoCliente.getCliente();
+
+        // Preencher os componentes de texto
+        lblNomeEstabelecimento.setText(estabelecimento.getNome());
+
+        lblCategoria.setText(estabelecimento.getCategoria());
+
+        lblEndereco.setText(estabelecimento.getEndereco()
+                + " - " + estabelecimento.getBairro());
+
+        txtCliente.setText(cliente.getNome());
+
+        // Recuperar a fotografia principal
+        byte[][] fotografias = estabelecimento.getFotografias();
+
+        // Começa sem foto. Se existir uma no banco, ela é colocada abaixo.
+        fotoEstabelecimento.setFigura(null);
+
+        if (fotografias != null && fotografias.length > 0
+                && fotografias[0] != null) {
+
+            try {
+
+                // Transforma os bytes do banco em uma imagem
+                fotoEstabelecimento.setFigura(
+                        ImageIO.read(
+                                new ByteArrayInputStream(fotografias[0])));
+
+            } catch (IOException e) {
+
+                fotoEstabelecimento.setFigura(null);
+            }
+        }
+
+        btnConfirmar.setEnabled(true);
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        pnlPrincipal = new javax.swing.JPanel();
+        pnlAgendamento = new javax.swing.JPanel();
+        pnlCabecalho = new javax.swing.JPanel();
+        lblIcone = new javax.swing.JLabel();
+        lblTitulo = new javax.swing.JLabel();
+        lblSubtitulo = new javax.swing.JLabel();
+        cartaoEstabelecimento = new javax.swing.JPanel();
+        lblTituloEstabelecimento = new javax.swing.JLabel();
+        fotoEstabelecimento = new br.com.velarescare.view.componentes.Foto();
+        lblNomeEstabelecimento = new javax.swing.JLabel();
+        lblCategoria = new javax.swing.JLabel();
+        lblEndereco = new javax.swing.JLabel();
+        pnlFormulario = new javax.swing.JPanel();
+        lblCliente = new javax.swing.JLabel();
+        txtCliente = new javax.swing.JTextField();
+        lblData = new javax.swing.JLabel();
+        lblHorario = new javax.swing.JLabel();
+        cmbHorario = new javax.swing.JComboBox<>();
+        txtData = new javax.swing.JFormattedTextField();
+        pnlAviso = new javax.swing.JPanel();
+        lblAviso = new javax.swing.JLabel();
+        lblVoltar = new javax.swing.JLabel();
+        btnConfirmar = new br.com.velarescare.view.componentes.BotaoArredondado();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setTitle("Tela de Agendamento");
+        setPreferredSize(new java.awt.Dimension(540, 680));
+        setResizable(false);
+
+        pnlPrincipal.setPreferredSize(new java.awt.Dimension(520, 640));
+
+        pnlAgendamento.setPreferredSize(new java.awt.Dimension(440, 620));
+
+        pnlCabecalho.setPreferredSize(new java.awt.Dimension(360, 90));
+
+        lblIcone.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblIcone.setText("Ícone de calendário");
+        lblIcone.setPreferredSize(new java.awt.Dimension(360, 28));
+
+        lblTitulo.setFont(new java.awt.Font("sansserif", 1, 22)); // NOI18N
+        lblTitulo.setForeground(new java.awt.Color(41, 29, 57));
+        lblTitulo.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblTitulo.setText("Agendar serviço");
+        lblTitulo.setPreferredSize(new java.awt.Dimension(360, 28));
+
+        lblSubtitulo.setFont(new java.awt.Font("sansserif", 0, 12)); // NOI18N
+        lblSubtitulo.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblSubtitulo.setText("Escolha a data e o horário do atendimento");
+        lblSubtitulo.setPreferredSize(new java.awt.Dimension(360, 28));
+
+        javax.swing.GroupLayout pnlCabecalhoLayout = new javax.swing.GroupLayout(pnlCabecalho);
+        pnlCabecalho.setLayout(pnlCabecalhoLayout);
+        pnlCabecalhoLayout.setHorizontalGroup(
+            pnlCabecalhoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlCabecalhoLayout.createSequentialGroup()
+                .addGroup(pnlCabecalhoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblIcone, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblSubtitulo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(0, 0, Short.MAX_VALUE))
+        );
+        pnlCabecalhoLayout.setVerticalGroup(
+            pnlCabecalhoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlCabecalhoLayout.createSequentialGroup()
+                .addComponent(lblIcone, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(4, 4, 4)
+                .addComponent(lblTitulo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(4, 4, 4)
+                .addComponent(lblSubtitulo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
+        cartaoEstabelecimento.setPreferredSize(new java.awt.Dimension(360, 110));
+
+        lblTituloEstabelecimento.setText("Estabelecimento selecionado");
+        lblTituloEstabelecimento.setPreferredSize(new java.awt.Dimension(336, 18));
+
+        fotoEstabelecimento.setPreferredSize(new java.awt.Dimension(64, 64));
+
+        javax.swing.GroupLayout fotoEstabelecimentoLayout = new javax.swing.GroupLayout(fotoEstabelecimento);
+        fotoEstabelecimento.setLayout(fotoEstabelecimentoLayout);
+        fotoEstabelecimentoLayout.setHorizontalGroup(
+            fotoEstabelecimentoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 64, Short.MAX_VALUE)
+        );
+        fotoEstabelecimentoLayout.setVerticalGroup(
+            fotoEstabelecimentoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 64, Short.MAX_VALUE)
+        );
+
+        lblNomeEstabelecimento.setFont(new java.awt.Font("sansserif", 1, 14)); // NOI18N
+        lblNomeEstabelecimento.setText("Nome do estabelecimento");
+        lblNomeEstabelecimento.setPreferredSize(new java.awt.Dimension(248, 22));
+
+        lblCategoria.setText("Categoria");
+        lblCategoria.setPreferredSize(new java.awt.Dimension(248, 18));
+
+        lblEndereco.setText("Endereço - Bairro");
+        lblEndereco.setPreferredSize(new java.awt.Dimension(248, 18));
+
+        javax.swing.GroupLayout cartaoEstabelecimentoLayout = new javax.swing.GroupLayout(cartaoEstabelecimento);
+        cartaoEstabelecimento.setLayout(cartaoEstabelecimentoLayout);
+        cartaoEstabelecimentoLayout.setHorizontalGroup(
+            cartaoEstabelecimentoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(cartaoEstabelecimentoLayout.createSequentialGroup()
+                .addGap(12, 12, 12)
+                .addGroup(cartaoEstabelecimentoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblTituloEstabelecimento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(cartaoEstabelecimentoLayout.createSequentialGroup()
+                        .addComponent(fotoEstabelecimento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(12, 12, 12)
+                        .addGroup(cartaoEstabelecimentoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblNomeEstabelecimento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblCategoria, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblEndereco, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                .addContainerGap(12, Short.MAX_VALUE))
+        );
+        cartaoEstabelecimentoLayout.setVerticalGroup(
+            cartaoEstabelecimentoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(cartaoEstabelecimentoLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(lblTituloEstabelecimento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(cartaoEstabelecimentoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(fotoEstabelecimento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(cartaoEstabelecimentoLayout.createSequentialGroup()
+                        .addComponent(lblNomeEstabelecimento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(3, 3, 3)
+                        .addComponent(lblCategoria, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(3, 3, 3)
+                        .addComponent(lblEndereco, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(16, Short.MAX_VALUE))
+        );
+
+        pnlFormulario.setPreferredSize(new java.awt.Dimension(360, 210));
+
+        lblCliente.setText("Cliente");
+        lblCliente.setPreferredSize(new java.awt.Dimension(360, 18));
+
+        txtCliente.setEditable(false);
+        txtCliente.setBackground(new java.awt.Color(232, 229, 237));
+        txtCliente.setFont(new java.awt.Font("sansserif", 0, 14)); // NOI18N
+        txtCliente.setMargin(new java.awt.Insets(0, 12, 0, 12));
+        txtCliente.setPreferredSize(new java.awt.Dimension(360, 38));
+
+        lblData.setText("Data");
+        lblData.setPreferredSize(new java.awt.Dimension(360, 18));
+
+        lblHorario.setText("Horário");
+
+        cmbHorario.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Selecione o horário", "08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00" }));
+        cmbHorario.setPreferredSize(new java.awt.Dimension(360, 38));
+
+        txtData.setPreferredSize(new java.awt.Dimension(360, 38));
+
+        javax.swing.GroupLayout pnlFormularioLayout = new javax.swing.GroupLayout(pnlFormulario);
+        pnlFormulario.setLayout(pnlFormularioLayout);
+        pnlFormularioLayout.setHorizontalGroup(
+            pnlFormularioLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlFormularioLayout.createSequentialGroup()
+                .addGroup(pnlFormularioLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblCliente, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtCliente, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblData, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblHorario)
+                    .addComponent(cmbHorario, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtData, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(0, 0, Short.MAX_VALUE))
+        );
+        pnlFormularioLayout.setVerticalGroup(
+            pnlFormularioLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlFormularioLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(lblCliente, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(txtCliente, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblData, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(txtData, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblHorario)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(cmbHorario, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
+        pnlAviso.setBackground(new java.awt.Color(231, 225, 239));
+        pnlAviso.setPreferredSize(new java.awt.Dimension(360, 48));
+
+        lblAviso.setFont(new java.awt.Font("sansserif", 0, 11)); // NOI18N
+        lblAviso.setForeground(new java.awt.Color(101, 91, 112));
+        lblAviso.setText("<html>Seu agendamento ficará pendente até a confirmação do <br>estabelecimento.</html>");
+        lblAviso.setPreferredSize(new java.awt.Dimension(336, 32));
+
+        javax.swing.GroupLayout pnlAvisoLayout = new javax.swing.GroupLayout(pnlAviso);
+        pnlAviso.setLayout(pnlAvisoLayout);
+        pnlAvisoLayout.setHorizontalGroup(
+            pnlAvisoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlAvisoLayout.createSequentialGroup()
+                .addGap(21, 21, 21)
+                .addComponent(lblAviso, javax.swing.GroupLayout.PREFERRED_SIZE, 319, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(20, Short.MAX_VALUE))
+        );
+        pnlAvisoLayout.setVerticalGroup(
+            pnlAvisoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlAvisoLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(lblAviso, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(10, Short.MAX_VALUE))
+        );
+
+        lblVoltar.setForeground(new java.awt.Color(128, 84, 172));
+        lblVoltar.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblVoltar.setText("Voltar");
+        lblVoltar.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        lblVoltar.setPreferredSize(new java.awt.Dimension(360, 24));
+        lblVoltar.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                lblVoltarMouseClicked(evt);
+            }
+        });
+
+        btnConfirmar.setText("Confirmar agendamento");
+        btnConfirmar.setPreferredSize(new java.awt.Dimension(360, 44));
+        btnConfirmar.addActionListener(this::btnConfirmarActionPerformed);
+
+        javax.swing.GroupLayout pnlAgendamentoLayout = new javax.swing.GroupLayout(pnlAgendamento);
+        pnlAgendamento.setLayout(pnlAgendamentoLayout);
+        pnlAgendamentoLayout.setHorizontalGroup(
+            pnlAgendamentoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlAgendamentoLayout.createSequentialGroup()
+                .addGap(40, 40, 40)
+                .addGroup(pnlAgendamentoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblVoltar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(pnlAviso, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(pnlFormulario, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(cartaoEstabelecimento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(pnlCabecalho, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnConfirmar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(40, Short.MAX_VALUE))
+        );
+        pnlAgendamentoLayout.setVerticalGroup(
+            pnlAgendamentoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlAgendamentoLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(pnlCabecalho, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(16, 16, 16)
+                .addComponent(cartaoEstabelecimento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(20, 20, 20)
+                .addComponent(pnlFormulario, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(12, 12, 12)
+                .addComponent(pnlAviso, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(12, 12, 12)
+                .addComponent(btnConfirmar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(lblVoltar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
+        );
+
+        javax.swing.GroupLayout pnlPrincipalLayout = new javax.swing.GroupLayout(pnlPrincipal);
+        pnlPrincipal.setLayout(pnlPrincipalLayout);
+        pnlPrincipalLayout.setHorizontalGroup(
+            pnlPrincipalLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlPrincipalLayout.createSequentialGroup()
+                .addContainerGap(40, Short.MAX_VALUE)
+                .addComponent(pnlAgendamento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(40, 40, 40))
+        );
+        pnlPrincipalLayout.setVerticalGroup(
+            pnlPrincipalLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlPrincipalLayout.createSequentialGroup()
+                .addComponent(pnlAgendamento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 20, Short.MAX_VALUE))
+        );
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(pnlPrincipal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(pnlPrincipal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
+        );
+
+        pack();
+        setLocationRelativeTo(null);
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void btnConfirmarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnConfirmarActionPerformed
+        // Verifica se o cliente está logado antes de agendar
+        if (SessaoCliente.estaLogado() == false || cliente == null) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Realize o login para agendar um serviço!");
+            return;
+        }
+
+        // A máscara deixa "_" nos números que faltam.
+        // Se ainda tem "_", a data não foi digitada inteira.
+        String textoData = txtData.getText();
+
+        if (textoData.contains("_")) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Digite a data completa no formato DD/MM/AAAA!");
+            return;
+        }
+
+        // Transformar o texto em uma data de verdade.
+        // "uuuu" é o ano. O ResolverStyle.STRICT não deixa passar
+        // datas que não existem, como 31/02/2027.
+        DateTimeFormatter formato = DateTimeFormatter
+                .ofPattern("dd/MM/uuuu")
+                .withResolverStyle(ResolverStyle.STRICT);
+
+        LocalDate data;
+
+        try {
+
+            data = LocalDate.parse(textoData, formato);
+
+        } catch (DateTimeParseException e) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Essa data não existe!");
+            return;
+        }
+
+        // A primeira opção do combo é "Selecione o horário"
+        if (cmbHorario.getSelectedIndex() <= 0) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Selecione um horário!");
+            return;
+        }
+
+        // Os itens do combo estão no formato HH:mm (ex.: 14:30)
+        LocalTime horario = LocalTime.parse(
+                cmbHorario.getSelectedItem().toString());
+
+        AgendamentoController controller = new AgendamentoController();
+
+        // Não deixa marcar uma data ou horário que já passou
+        if (controller.dataHorarioNoFuturo(data, horario) == false) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Escolha uma data e um horário que ainda não passaram!");
+            return;
+        }
+
+        // Monta o objeto com os dados escolhidos na tela
+        Agendamento agendamento = new Agendamento(
+                cliente, estabelecimento, data, horario);
+
+        int resultado;
+
+        // Abre a conexão só para salvar e já fecha no fim do bloco
+        try (Connection conexao = ConexaoDB.getConexao()) {
+
+            resultado = controller.cadastrarAgendamento(agendamento, conexao);
+
+        } catch (Exception e) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Erro ao salvar o agendamento no banco!",
+                    "Erro",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        // Resultado maior que zero é o ID do novo agendamento
+        if (resultado > 0) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Agendamento realizado! Ele fica PENDENTE até o "
+                    + "estabelecimento confirmar.");
+
+            // Fecha somente esta janela e mantém a tela anterior aberta
+            dispose();
+
+        } else if (resultado == -1) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Você já tem um agendamento ativo neste estabelecimento!",
+                    "Agendamento não realizado",
+                    JOptionPane.ERROR_MESSAGE);
+
+        } else {
+
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível realizar o agendamento. "
+                    + "Confira os dados.");
+        }
+    }//GEN-LAST:event_btnConfirmarActionPerformed
+
+    private void lblVoltarMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblVoltarMouseClicked
+        // Fecha somente esta janela e volta para a tela de descrição
+        dispose();
+    }//GEN-LAST:event_lblVoltarMouseClicked
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            logger.log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+
+        /* Create and display the form */
+        java.awt.EventQueue.invokeLater(() -> new TelaAgendamento().setVisible(true));
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private br.com.velarescare.view.componentes.BotaoArredondado btnConfirmar;
+    private javax.swing.JPanel cartaoEstabelecimento;
+    private javax.swing.JComboBox<String> cmbHorario;
+    private br.com.velarescare.view.componentes.Foto fotoEstabelecimento;
+    private javax.swing.JLabel lblAviso;
+    private javax.swing.JLabel lblCategoria;
+    private javax.swing.JLabel lblCliente;
+    private javax.swing.JLabel lblData;
+    private javax.swing.JLabel lblEndereco;
+    private javax.swing.JLabel lblHorario;
+    private javax.swing.JLabel lblIcone;
+    private javax.swing.JLabel lblNomeEstabelecimento;
+    private javax.swing.JLabel lblSubtitulo;
+    private javax.swing.JLabel lblTitulo;
+    private javax.swing.JLabel lblTituloEstabelecimento;
+    private javax.swing.JLabel lblVoltar;
+    private javax.swing.JPanel pnlAgendamento;
+    private javax.swing.JPanel pnlAviso;
+    private javax.swing.JPanel pnlCabecalho;
+    private javax.swing.JPanel pnlFormulario;
+    private javax.swing.JPanel pnlPrincipal;
+    private javax.swing.JTextField txtCliente;
+    private javax.swing.JFormattedTextField txtData;
+    // End of variables declaration//GEN-END:variables
+}
