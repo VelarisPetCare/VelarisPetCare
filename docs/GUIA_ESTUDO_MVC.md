@@ -4,6 +4,27 @@ Este guia explica, com o código real do projeto, como o sistema funciona.
 A ideia é você conseguir abrir qualquer classe e explicar para o professor
 o que ela faz, por que existe e com quem ela conversa.
 
+## Resumo de tudo que foi feito (e onde estudar cada parte)
+
+| O que mudou | Arquivos principais | Seção deste guia |
+|---|---|---|
+| Login, cadastro de cliente e sessão | `ClienteController`, `SessaoCliente`, `TelaLogin` | 7, 8, 9, 10 |
+| Botão **Sair** (encerra a sessão e volta ao login) | `Inicio` | 10 |
+| Nova aparência da tela **Início** | `Inicio.java` / `Inicio.form` | 10 |
+| Busca do Hilston ligada ao banco e ao "Ver Detalhes" | `ServicoController`, `BuscarServicos` | 13 |
+| Cadastro de estabelecimento com fotos (transação) | `SugestaoController`, `TelaCadastroEstabelecimento` | 11 |
+| Horário de funcionamento com 4 JComboBoxes | `SugestaoController`, `TelaCadastroEstabelecimento` | 11.1 |
+| Janela do cadastro com ~900 px (sem rolagem lateral) | `TelaCadastroEstabelecimento.form` | 11.1 |
+| Agendamento (data, horário, sem duplicar) | `AgendamentoController`, `TelaAgendamento` | 14, 15 |
+| Meus Agendamentos (tabela, cancelar, avaliar) | `TelaMeusAgendamentos` | 16 |
+| Avaliações, média e estrelas (atualizam sozinhas) | `AvaliacaoController`, `TelaDescricaoPetshop` | 17, 18 |
+| Senha do banco fora do GitHub (`db.properties`) | `ConexaoDB`, `db.properties.exemplo` | 4 |
+| Tabela nova no banco: `avaliacao` | `sql/cadastro_avaliacao.sql` | 17, 19 |
+| Teste automático com o banco | `persistencia/TesteIntegracao` | 22 |
+
+O relatório técnico com a lista de arquivos e os resultados dos testes está em
+`docs/RELATORIO_IMPLEMENTACAO.txt`.
+
 ---
 
 ## 1. O que é MVC
@@ -55,7 +76,7 @@ E a resposta volta pelo mesmo caminho.
 
 ### View (as telas)
 - `TelaLogin`, `TelaCadastroCliente` – entrar e criar conta.
-- `Inicio` – menu depois do login (tela do Hilston, com o botão "MEUS AGENDAMENTOS" novo).
+- `Inicio` – menu depois do login (tela do Hilston): Buscar serviços, Cadastrar estabelecimento, Meus agendamentos e Sair.
 - `BuscarServicos` – busca e filtros (tela do Hilston).
 - `TelaDescricaoPetshop` – detalhes, fotos, estrelas e avaliações do estabelecimento.
 - `TelaAgendamento` – escolher data e horário.
@@ -298,6 +319,38 @@ public class SessaoCliente {
   vem **sempre da sessão**, nunca de um campo da tela. Assim ninguém troca o ID
   para mexer nos dados de outra pessoa.
 
+### Tela Início e o botão Sair
+
+A tela Início é a do Hilston. Só a aparência mudou: título centralizado, uma
+mensagem "Bem-vindo, nome!" e os botões `BotaoArredondado` um embaixo do outro.
+O nome vem da sessão:
+
+```java
+if (SessaoCliente.estaLogado()) {
+    lblBoasVindas.setText("Bem-vindo, " + SessaoCliente.getCliente().getNome() + "!");
+}
+```
+
+O botão **Sair** pergunta se o cliente quer sair, esquece o cliente logado e
+fecha **todas** as janelas abertas, deixando só o login:
+
+```java
+SessaoCliente.encerrarSessao();
+
+TelaLogin login = new TelaLogin();
+
+for (java.awt.Window janela : java.awt.Window.getWindows()) {
+    if (janela != login) {
+        janela.dispose();
+    }
+}
+
+login.setVisible(true);
+```
+
+O login é criado **antes** de fechar as outras janelas: se o programa ficasse
+um instante sem nenhuma janela aberta, o Java poderia encerrar.
+
 ---
 
 ## 11. Cadastro de estabelecimentos e fotografias
@@ -316,6 +369,49 @@ VALUES (?, ARRAY[?::bytea, ?::bytea, ?::bytea, ?::bytea])
 ```
 
 O `CHECK (cardinality(fotografias) = 4)` garante que o array sempre tem 4 posições.
+
+### 11.1 Horário de funcionamento com 4 JComboBoxes
+
+Antes o horário era digitado livremente. Agora o cliente escolhe em quatro combos
+(`cmbDiaInicio`, `cmbDiaFim`, `cmbHoraInicio`, `cmbHoraFim`) dentro do painel
+`pnlHorarioFuncionamento`. Os dias estão no Designer; as horas são criadas por um `for`:
+
+```java
+for (int hora = 0; hora < 24; hora++) {
+    String horaTexto = String.format("%02d", hora); // 8 vira "08"
+    cmbHoraInicio.addItem(horaTexto + ":00");
+    cmbHoraInicio.addItem(horaTexto + ":30");
+    ...
+}
+```
+
+Na hora de cadastrar:
+
+1. A tela confere se nenhum combo ficou em "Selecione".
+2. `SugestaoController.horarioValido` compara os horários com `LocalTime`:
+   a abertura precisa ser **antes** do fechamento (iguais ou invertidos não passam).
+3. `montarHorarioFuncionamento` junta tudo em um texto só, usando `abreviarDia`
+   (um `switch` que troca "Segunda" por "seg.", "Sexta" por "sex." etc.):
+
+```java
+if (diaInicio.equals(diaFim)) {
+    dias = abreviarDia(diaInicio);            // "seg."
+} else {
+    dias = abreviarDia(diaInicio) + " à " + abreviarDia(diaFim); // "seg. à sex."
+}
+return dias + " " + horaInicio + " - " + horaFim;  // "seg. à sex. 08:00 - 18:00"
+```
+
+O texto vai para a mesma coluna `horario_funcionamento` de sempre. **O banco não
+mudou.** A descrição só mostra o texto que veio do banco, então os estabelecimentos
+antigos continuam aparecendo do jeito que foram cadastrados.
+
+Depois de um cadastro com sucesso, os quatro combos voltam para "Selecione"
+(`setSelectedIndex(0)`).
+
+A janela do cadastro também ficou mais larga (cerca de 900 px): o número da
+largura do `scrPrincipal` mudou de 700 para 880, no `.form` e no `initComponents`,
+para a coluna da direita não ficar cortada.
 
 ---
 
@@ -467,6 +563,20 @@ WHERE a.id_estabelecimento = ?
 - `COALESCE(..., 0)` troca o `NULL` (sem avaliações) por 0.
 - Na tela: `estrelasNota.setNota(media)` pinta as estrelas (aceita meia estrela).
 - Sem avaliações, aparece **"Sem avaliações"** e o cartão de exemplo some.
+- Com uma avaliação aparece "(1 avaliação)"; com mais, "(2 avaliações)" etc.
+
+**Atualização automática:** quando a `TelaAvaliacao` fecha, a descrição busca as
+avaliações de novo. Isso é feito com um `WindowAdapter` (um "ouvinte" que avisa
+quando a janela fechou):
+
+```java
+tela.addWindowListener(new java.awt.event.WindowAdapter() {
+    @Override
+    public void windowClosed(java.awt.event.WindowEvent e) {
+        atualizarAvaliacoes();
+    }
+});
+```
 
 ---
 
@@ -573,3 +683,28 @@ Quem confirma é o estabelecimento. Ainda não existe login para ele, então iss
 
 **O que acontece se der erro no banco?**
 O `catch` pega a `SQLException` e a tela mostra uma mensagem com `JOptionPane`.
+
+**Por que a senha do banco não está no código?**
+Ela fica no `db.properties`, que está no `.gitignore`. Assim não vai para o GitHub.
+
+**O que o botão Sair faz?**
+Chama `SessaoCliente.encerrarSessao()`, fecha todas as janelas e abre o login.
+
+**Como o horário de funcionamento é salvo?**
+Os 4 combos viram um texto só, como `seg. à sex. 08:00 - 18:00`, salvo na coluna
+`horario_funcionamento`. O banco não precisou mudar.
+
+**Por que comparar o horário com LocalTime e não com texto?**
+`LocalTime` entende horas de verdade, então `isBefore` diz certinho se a abertura é antes do fechamento.
+
+---
+
+## 22. Como os testes foram feitos
+
+- `persistencia/TesteIntegracao.java` roda no PostgreSQL de desenvolvimento.
+  Ele cria dados de mentira (nome começando com `TESTE_AUTO`), confere 88 regras
+  (cadastros, login, sessão, agendamentos, avaliações e horário) e no final
+  apaga **só** o que ele criou.
+- Para rodar: botão direito no arquivo no NetBeans → **Run File**.
+- Tudo que depende de clicar (abrir o Designer, navegar pelas telas) está no
+  checklist manual do `docs/RELATORIO_IMPLEMENTACAO.txt`.
