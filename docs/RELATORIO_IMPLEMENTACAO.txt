@@ -460,3 +460,30 @@ Descricao:
 - A sessao e um atributo static simples: so vale enquanto o programa esta aberto
   e para um cliente por vez (suficiente para um sistema desktop).
 - pom.xml usa Java 26 (source/target); compilado aqui com JDK 27 sem problemas.
+
+======================================================================
+19. REVISAO FINAL ANTES DO PUSH (27/11/2026)
+======================================================================
+- Categoria cortada na descricao: o pnlCategoriaStatus ja tinha 22 px, mas um
+  espaco automatico do GroupLayout empurrava o lblCategoria 12 px para baixo.
+  O espaco virou 0 (no .form e no initComponents). O layout nao mudou.
+- "1 avaliacao" / "2 avaliacoes": conferido em teste (5,0 (1 avaliacao) e
+  4,5 (2 avaliacoes)).
+- Meus Agendamentos: linhas de 28 px, cabecalho em negrito, colunas fixas e
+  Data/Horario/Status centralizados (codigo no construtor, sem mexer no .form).
+- Descricao atualiza media, estrelas e comentario quando a TelaAvaliacao fecha.
+- Inicio ganhou o botao SAIR: encerra a SessaoCliente, fecha todas as janelas
+  abertas e volta ao login.
+- Credenciais: ConexaoDB le url/usuario/senha do VelarisCare/db.properties
+  (no .gitignore). O modelo sem senha e o db.properties.exemplo.
+  ATENCAO: a senha antiga continua no historico do GitHub (commit c374421).
+  O recomendado e trocar a senha do PostgreSQL de desenvolvimento.
+- Arquivos de teste: so contas ficticias de teste (senhas de teste e e-mails
+  falsos). TesteCliente cria a conta teste@email.com e nao apaga (ja existia).
+- Conferencia .java/.form: os 9 formularios batem (componentes, variaveis,
+  eventos e listeners).
+- Testes refeitos: mvn clean compile/test/package OK; TesteIntegracao 78/78;
+  telas 21/21; revisao 8/8 (categoria, singular/plural, atualizacao apos
+  avaliacao, JTable, botao Sair). Banco igual ao estado anterior.
+- Manual: clicar em SAIR e conferir que as janelas fecham; avaliar pela
+  descricao e ver a media mudar; abrir os .form no Designer.

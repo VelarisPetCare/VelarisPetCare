@@ -147,6 +147,21 @@ public class TelaDescricaoPetshop extends javax.swing.JFrame {
                 .replace("\n", "<br>");
     }
 
+    // Recarrega a média, as estrelas e os comentários.
+    // É chamado quando a tela de avaliação fecha.
+    private void atualizarAvaliacoes() {
+
+        try (Connection conexao = ConexaoDB.getConexao()) {
+
+            carregarAvaliacoes(conexao);
+
+        } catch (Exception e) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Erro ao atualizar as avaliações!");
+        }
+    }
+
     // Busca as avaliações do banco e atualiza as estrelas e o cartão.
     // Usa a mesma conexão que o construtor já abriu.
     private void carregarAvaliacoes(Connection conexao) throws SQLException {
@@ -489,7 +504,7 @@ public class TelaDescricaoPetshop extends javax.swing.JFrame {
         pnlCategoriaStatusLayout.setVerticalGroup(
             pnlCategoriaStatusLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlCategoriaStatusLayout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(0, 0, Short.MAX_VALUE)
                 .addComponent(lblCategoria, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
@@ -931,6 +946,16 @@ public class TelaDescricaoPetshop extends javax.swing.JFrame {
         TelaAvaliacao tela = new TelaAvaliacao(agendamento);
 
         if (tela.isDisplayable()) {
+
+            // Quando a tela de avaliação fechar, busca as avaliações de novo.
+            // Assim a média, as estrelas e o comentário novo já aparecem aqui.
+            tela.addWindowListener(new java.awt.event.WindowAdapter() {
+                @Override
+                public void windowClosed(java.awt.event.WindowEvent e) {
+                    atualizarAvaliacoes();
+                }
+            });
+
             tela.setVisible(true);
         }
     }//GEN-LAST:event_btnAvaliarEstabelecimentoActionPerformed

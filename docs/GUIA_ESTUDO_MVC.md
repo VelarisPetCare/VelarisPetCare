@@ -124,6 +124,10 @@ A classe `ConexaoDB` tem um método `getConexao()`. Ele usa o driver do
 PostgreSQL (dependência no `pom.xml`) e o `DriverManager` para abrir a conexão
 com o banco `velariscare`.
 
+O endereço, o usuário e a senha ficam no arquivo `VelarisCare/db.properties`,
+que está no `.gitignore` e por isso **não vai para o GitHub**. Cada integrante
+copia o `db.properties.exemplo`, renomeia para `db.properties` e coloca a sua senha.
+
 ```java
 if (conexao == null || conexao.isClosed()) {
     Class.forName(driver);

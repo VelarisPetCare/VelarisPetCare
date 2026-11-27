@@ -4,9 +4,12 @@
  */
 package br.com.velarescare.view.inicio;
 
+import br.com.velarescare.model.Sessao.SessaoCliente;
 import br.com.velarescare.view.agendamento.TelaMeusAgendamentos;
+import br.com.velarescare.view.cliente.TelaLogin;
 import br.com.velarescare.view.busca.BuscarServicos;
 import br.com.velarescare.view.sugestao.TelaCadastroEstabelecimento;
+import javax.swing.JOptionPane;
 
 /**
  *
@@ -37,6 +40,7 @@ public class Inicio extends javax.swing.JFrame {
         jButton2 = new javax.swing.JButton();
         btnBuscarServicos = new javax.swing.JButton();
         btnMeusAgendamentos = new javax.swing.JButton();
+        btnSair = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -71,6 +75,13 @@ public class Inicio extends javax.swing.JFrame {
         btnMeusAgendamentos.setBorder(null);
         btnMeusAgendamentos.addActionListener(this::btnMeusAgendamentosActionPerformed);
 
+        btnSair.setBackground(new java.awt.Color(232, 228, 242));
+        btnSair.setFont(new java.awt.Font("Comic Sans MS", 1, 18)); // NOI18N
+        btnSair.setForeground(new java.awt.Color(149, 97, 203));
+        btnSair.setText("SAIR");
+        btnSair.setBorder(null);
+        btnSair.addActionListener(this::btnSairActionPerformed);
+
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
@@ -87,7 +98,10 @@ public class Inicio extends javax.swing.JFrame {
                         .addComponent(jButton2))
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addContainerGap()
-                        .addComponent(btnMeusAgendamentos, javax.swing.GroupLayout.PREFERRED_SIZE, 264, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(btnMeusAgendamentos, javax.swing.GroupLayout.PREFERRED_SIZE, 264, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(btnSair, javax.swing.GroupLayout.PREFERRED_SIZE, 264, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(16, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
@@ -104,7 +118,10 @@ public class Inicio extends javax.swing.JFrame {
                         .addComponent(jButton2))
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGap(90, 90, 90)
-                        .addComponent(btnMeusAgendamentos)))
+                        .addComponent(btnMeusAgendamentos))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGap(138, 138, 138)
+                        .addComponent(btnSair)))
                 .addContainerGap(322, Short.MAX_VALUE))
         );
 
@@ -150,6 +167,33 @@ public class Inicio extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btnMeusAgendamentosActionPerformed
 
+    private void btnSairActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSairActionPerformed
+        int resposta = JOptionPane.showConfirmDialog(this,
+                "Deseja mesmo sair?", "Sair", JOptionPane.YES_NO_OPTION);
+
+        if (resposta != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        // Esquece o cliente logado
+        SessaoCliente.encerrarSessao();
+
+        // Abre o login antes de fechar as outras janelas,
+        // para o programa não encerrar sem nenhuma janela aberta.
+        TelaLogin login = new TelaLogin();
+
+        // Fecha todas as janelas da sessão anterior (busca, descrição,
+        // agendamento...). Assim ninguém continua usando a conta de quem saiu.
+        for (java.awt.Window janela : java.awt.Window.getWindows()) {
+
+            if (janela != login) {
+                janela.dispose();
+            }
+        }
+
+        login.setVisible(true);
+    }//GEN-LAST:event_btnSairActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -178,6 +222,7 @@ public class Inicio extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBuscarServicos;
     private javax.swing.JButton btnMeusAgendamentos;
+    private javax.swing.JButton btnSair;
     private javax.swing.JButton jButton2;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;

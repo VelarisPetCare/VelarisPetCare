@@ -15,7 +15,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingConstants;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import java.awt.Color;
+import java.awt.Font;
 
 /**
  * Tela onde o cliente vê os próprios agendamentos.
@@ -45,6 +49,25 @@ public class TelaMeusAgendamentos extends javax.swing.JFrame {
 
         // Deixa escolher só uma linha por vez
         tblAgendamentos.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
+        // Aparência da tabela: linhas mais altas e cabeçalho em negrito
+        tblAgendamentos.setRowHeight(28);
+        tblAgendamentos.getTableHeader().setFont(new Font("sansserif", Font.BOLD, 13));
+        tblAgendamentos.getTableHeader().setBackground(new Color(222, 221, 232));
+
+        // Não deixa arrastar as colunas para outra posição
+        tblAgendamentos.getTableHeader().setReorderingAllowed(false);
+
+        // O nome do estabelecimento ganha mais espaço que as outras colunas
+        tblAgendamentos.getColumnModel().getColumn(0).setPreferredWidth(260);
+
+        // Centraliza Data, Horário e Status (colunas 1, 2 e 3)
+        DefaultTableCellRenderer centralizado = new DefaultTableCellRenderer();
+        centralizado.setHorizontalAlignment(SwingConstants.CENTER);
+
+        for (int i = 1; i < 4; i++) {
+            tblAgendamentos.getColumnModel().getColumn(i).setCellRenderer(centralizado);
+        }
 
         // Sem login não tem o que mostrar
         if (SessaoCliente.estaLogado() == false) {
