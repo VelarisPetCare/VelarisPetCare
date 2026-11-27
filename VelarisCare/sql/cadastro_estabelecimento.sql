@@ -1,17 +1,21 @@
--- =============================================
--- PROJETO INTEGRADOR - VELARIS PET CARE
--- Cadastro de estabelecimentos
--- Banco de dados: PostgreSQL
--- =============================================
+-- ==================================================
+-- VELARISPETCARE
+-- CADASTRO DE ESTABELECIMENTOS E FOTOGRAFIAS
+-- Banco de dados: PostgreSQL (velariscare)
+-- ==================================================
 
--- Criar o banco separadamente, caso ainda nao exista:
 -- CREATE DATABASE velariscare;
 
--- Executar os comandos abaixo no banco velariscare.
+-- Ordem de execução em um banco NOVO:
+-- 1. cadastro_estabelecimento.sql
+-- 2. cadastro_cliente.sql
+-- 3. cadastro_agendamento.sql
+-- 4. cadastro_avaliacao.sql
+-- (ou rode só o velariscare.sql, que tem tudo junto)
 
--- =============================================
+-- ==================================================
 -- TABELA ESTABELECIMENTO
--- =============================================
+-- ==================================================
 
 CREATE TABLE estabelecimento (
 
@@ -29,9 +33,8 @@ CREATE TABLE estabelecimento (
 
 );
 
--- =============================================
--- VALIDACAO DAS CATEGORIAS
--- =============================================
+-- Só aceita as categorias que aparecem nas telas.
+-- (Essa restrição já existe no banco de desenvolvimento.)
 
 ALTER TABLE estabelecimento
 ADD CONSTRAINT chk_categoria
@@ -44,18 +47,18 @@ CHECK (categoria IN (
     'Produtos Pet'
 ));
 
--- =============================================
--- IMPEDIR NOMES DUPLICADOS
--- Ignora maiusculas, minusculas e espacos
--- no inicio e no final do nome.
--- =============================================
+-- Impedir nomes de estabelecimentos duplicados
+-- (ignora maiúsculas e espaços no começo e no fim)
 
 CREATE UNIQUE INDEX uq_nome_estabelecimento
 ON estabelecimento (LOWER(TRIM(nome)));
 
--- =============================================
--- TABELA DE FOTOGRAFIAS
--- =============================================
+
+-- ==================================================
+-- TABELA FOTOGRAFIA_ESTABELECIMENTO
+-- Guarda as 4 fotos de cada estabelecimento em um array BYTEA[].
+-- Posições sem foto ficam NULL.
+-- ==================================================
 
 CREATE TABLE fotografia_estabelecimento (
 
@@ -72,40 +75,3 @@ CREATE TABLE fotografia_estabelecimento (
     CHECK (cardinality(fotografias) = 4)
 
 );
-
--- =============================================
--- CONSULTA DE ESTABELECIMENTOS
--- =============================================
-
-SELECT * FROM estabelecimento;
-
--- =============================================
--- CONSULTA DAS FOTOGRAFIAS ARMAZENADAS
--- Exibe o tamanho de cada fotografia em bytes.
--- =============================================
-
-SELECT
-    id_fotografia,
-    id_estabelecimento,
-    cardinality(fotografias) AS quantidade_posicoes,
-    octet_length(fotografias[1]) AS foto_principal,
-    octet_length(fotografias[2]) AS foto_2,
-    octet_length(fotografias[3]) AS foto_3,
-    octet_length(fotografias[4]) AS foto_4
-FROM fotografia_estabelecimento;
-
--- =============================================
--- CONSULTA DAS DUAS TABELAS
--- =============================================
-
-SELECT
-    e.id_estabelecimento,
-    e.nome,
-    e.categoria,
-    octet_length(f.fotografias[1]) AS foto_principal,
-    octet_length(f.fotografias[2]) AS foto_2,
-    octet_length(f.fotografias[3]) AS foto_3,
-    octet_length(f.fotografias[4]) AS foto_4
-FROM estabelecimento e
-LEFT JOIN fotografia_estabelecimento f
-    ON e.id_estabelecimento = f.id_estabelecimento;
