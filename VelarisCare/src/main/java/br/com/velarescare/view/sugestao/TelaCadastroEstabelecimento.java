@@ -46,9 +46,6 @@ public class TelaCadastroEstabelecimento extends javax.swing.JFrame {
         scrPrincipal.getVerticalScrollBar().setUnitIncrement(16); // rolagem padrão (1 px) é lenta demais
     }
 
-    private final br.com.velarescare.model.Controller.SugestaoController controller
-            = new br.com.velarescare.model.Controller.SugestaoController();
-
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -116,7 +113,6 @@ public class TelaCadastroEstabelecimento extends javax.swing.JFrame {
         txtNomeEstabelecimento.setForeground(new java.awt.Color(41, 29, 57));
         txtNomeEstabelecimento.setBorder(javax.swing.BorderFactory.createCompoundBorder(new javax.swing.border.LineBorder(new java.awt.Color(182, 167, 198), 1, true), javax.swing.BorderFactory.createEmptyBorder(0, 12, 0, 12)));
         txtNomeEstabelecimento.setPreferredSize(new java.awt.Dimension(275, 40));
-        txtNomeEstabelecimento.addActionListener(this::txtNomeEstabelecimentoActionPerformed);
 
         lblCategoria.setFont(new java.awt.Font("sansserif", 1, 13)); // NOI18N
         lblCategoria.setForeground(new java.awt.Color(41, 29, 57));
@@ -447,10 +443,6 @@ public class TelaCadastroEstabelecimento extends javax.swing.JFrame {
         pack();
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
-
-    private void txtNomeEstabelecimentoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNomeEstabelecimentoActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtNomeEstabelecimentoActionPerformed
 
     private void btnEnviarSugestaoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEnviarSugestaoActionPerformed
 // Recuperar a categoria selecionada

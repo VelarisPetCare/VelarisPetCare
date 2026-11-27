@@ -23,6 +23,10 @@ public class SugestaoController {
      */
     public boolean validarEstabelecimento(Estabelecimento estabelecimento) {
 
+        if (estabelecimento == null) {
+            return false;
+        }
+
         if (estabelecimento.getNome() == null
                 || estabelecimento.getNome().trim().equals("")) {
             return false;
@@ -106,7 +110,9 @@ public class SugestaoController {
             return false;
         }
 
-        // Desativar a confirmação automática do banco
+        // Desativar a confirmação automática do banco.
+        // Assim o estabelecimento e as fotos são salvos juntos (transação):
+        // ou salva tudo, ou não salva nada.
         conexao.setAutoCommit(false);
 
         try {
@@ -134,6 +140,11 @@ public class SugestaoController {
 
             // Encaminhar o erro para a View
             throw e;
+
+        } finally {
+
+            // Volta a conexão ao normal, dando certo ou errado
+            conexao.setAutoCommit(true);
         }
     }
 }
