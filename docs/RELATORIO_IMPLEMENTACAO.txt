@@ -487,3 +487,19 @@ Descricao:
   avaliacao, JTable, botao Sair). Banco igual ao estado anterior.
 - Manual: clicar em SAIR e conferir que as janelas fecham; avaliar pela
   descricao e ver a media mudar; abrir os .form no Designer.
+
+======================================================================
+20. TELA INICIO E HORARIO DE FUNCIONAMENTO (27/11/2026)
+======================================================================
+- Inicio (tela do Hilston): so a aparencia mudou. Titulo VelarisPetCare,
+  boas-vindas com o nome do cliente, 3 BotaoArredondado empilhados e Sair
+  discreto (sem fundo). Os nomes das variaveis e os 4 eventos foram mantidos.
+- TelaCadastroEstabelecimento: txtHorarioFuncionamento virou o painel
+  pnlHorarioFuncionamento com cmbDiaInicio, cmbDiaFim, cmbHoraInicio e
+  cmbHoraFim. As horas (00:00 a 23:30) sao preenchidas por um for no construtor.
+- SugestaoController ganhou abreviarDia, horarioValido e
+  montarHorarioFuncionamento. O texto salvo segue o formato
+  "seg. a sex. 08:00 - 18:00" (com acento no "a"). O banco nao mudou.
+- Testes: mvn clean compile/test/package OK; TesteIntegracao 88/88;
+  testes de tela 21/21, 8/8 e 19/19 (cliques simulados nos botoes, Sair,
+  cadastro pela tela, mensagens, limpeza dos combos, horario na descricao).

@@ -272,12 +272,46 @@ public class TesteIntegracao {
         verificar("Depois do rollback a conexão volta ao autoCommit normal",
                 conexao.getAutoCommit());
 
+        // Horário de funcionamento montado a partir dos 4 combos
+        String[][] casos = {
+            {"Segunda", "Sexta", "08:00", "18:00", "seg. à sex. 08:00 - 18:00"},
+            {"Sábado", "Domingo", "18:00", "20:00", "sab. à dom. 18:00 - 20:00"},
+            {"Terça", "Quinta", "09:00", "17:30", "ter. à qui. 09:00 - 17:30"},
+            {"Segunda", "Segunda", "08:00", "18:00", "seg. 08:00 - 18:00"},
+            {"Sexta", "Segunda", "07:00", "22:00", "sex. à seg. 07:00 - 22:00"}
+        };
+        for (int i = 0; i < casos.length; i++) {
+            String horario = controller.montarHorarioFuncionamento(
+                    casos[i][0], casos[i][1], casos[i][2], casos[i][3]);
+            Estabelecimento comHorario = novoEstabelecimento(marca + " Horario " + i);
+            comHorario.setHorarioFuncionamento(horario);
+            comHorario.getFotografias()[0] = foto1;
+            controller.cadastrarEstabelecimento(comHorario, conexao);
+            estabelecimentosCriados.add(comHorario.getIdEstabelecimento());
+            lido = descricao.buscarEstabelecimento(comHorario.getIdEstabelecimento(), conexao);
+            verificar("Horário " + casos[i][0] + " até " + casos[i][1]
+                    + " salvo como '" + casos[i][4] + "' (com foto)",
+                    lido != null && casos[i][4].equals(lido.getHorarioFuncionamento())
+                    && Arrays.equals(lido.getFotografias()[0], foto1));
+        }
+        verificar("Horários iguais são recusados",
+                controller.horarioValido("08:00", "08:00") == false);
+        verificar("Horário invertido é recusado",
+                controller.horarioValido("18:00", "08:00") == false);
+        verificar("Horário não selecionado é recusado",
+                controller.horarioValido("Selecione", "18:00") == false);
+        verificar("Horário 23:00 até 23:30 é aceito",
+                controller.horarioValido("23:00", "23:30"));
+        verificar("Estabelecimento antigo mantém o horário em texto livre",
+                descricao.buscarEstabelecimento(1, conexao) == null
+                || descricao.buscarEstabelecimento(1, conexao).getHorarioFuncionamento() != null);
+
         // Busca da tela de filtros (ServicoController)
         ServicoController servico = new ServicoController();
         ArrayList<Estabelecimento> achados = servico.buscar(
                 marca.toLowerCase(), "Todos os bairros", "Todas as Categorias", conexao);
-        verificar("Busca pelo nome (sem diferenciar maiúsculas) acha os 3 de teste",
-                achados.size() == 3);
+        verificar("Busca pelo nome (sem diferenciar maiúsculas) acha os 8 de teste",
+                achados.size() == 8);
         achados = servico.filtrarCategoria("Banho e Tosa", "Bairro Teste Auto", conexao);
         boolean soDoBairro = achados.size() >= 3;
         for (Estabelecimento e : achados) {

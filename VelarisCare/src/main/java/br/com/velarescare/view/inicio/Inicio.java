@@ -24,6 +24,11 @@ public class Inicio extends javax.swing.JFrame {
      */
     public Inicio() {
         initComponents();
+
+        // Mostra o nome do cliente logado na mensagem de boas-vindas
+        if (SessaoCliente.estaLogado()) {
+            lblBoasVindas.setText("Bem-vindo, " + SessaoCliente.getCliente().getNome() + "!");
+        }
     }
 
     /**
@@ -37,106 +42,75 @@ public class Inicio extends javax.swing.JFrame {
 
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
-        jButton2 = new javax.swing.JButton();
-        btnBuscarServicos = new javax.swing.JButton();
-        btnMeusAgendamentos = new javax.swing.JButton();
+        lblBoasVindas = new javax.swing.JLabel();
+        lblSubtitulo = new javax.swing.JLabel();
+        btnBuscarServicos = new br.com.velarescare.view.componentes.BotaoArredondado();
+        jButton2 = new br.com.velarescare.view.componentes.BotaoArredondado();
+        btnMeusAgendamentos = new br.com.velarescare.view.componentes.BotaoArredondado();
         btnSair = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setTitle("VelarisPetCare - Início");
+        setResizable(false);
 
-        jPanel1.setBackground(new java.awt.Color(248, 247, 255));
-        jPanel1.setPreferredSize(new java.awt.Dimension(487, 591));
+        jPanel1.setBackground(new java.awt.Color(242, 241, 247));
+        jPanel1.setPreferredSize(new java.awt.Dimension(420, 430));
+        jPanel1.setLayout(null);
 
-        jLabel1.setBackground(new java.awt.Color(232, 228, 242));
-        jLabel1.setFont(new java.awt.Font("Comic Sans MS", 1, 24)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(149, 97, 203));
-        jLabel1.setText("VELARIS PETCARE");
+        jLabel1.setFont(new java.awt.Font("sansserif", 1, 26)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(41, 29, 57));
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel1.setText("VelarisPetCare");
+        jPanel1.add(jLabel1);
+        jLabel1.setBounds(30, 50, 360, 36);
 
-        jButton2.setBackground(new java.awt.Color(232, 228, 242));
-        jButton2.setFont(new java.awt.Font("Comic Sans MS", 1, 18)); // NOI18N
-        jButton2.setForeground(new java.awt.Color(149, 97, 203));
-        jButton2.setText("CADASTRE SUA EMPRESA");
-        jButton2.setBorder(null);
-        jButton2.addActionListener(this::jButton2ActionPerformed);
+        lblBoasVindas.setFont(new java.awt.Font("sansserif", 1, 15)); // NOI18N
+        lblBoasVindas.setForeground(new java.awt.Color(101, 71, 133));
+        lblBoasVindas.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblBoasVindas.setText("Bem-vindo!");
+        jPanel1.add(lblBoasVindas);
+        lblBoasVindas.setBounds(30, 94, 360, 22);
 
-        btnBuscarServicos.setBackground(new java.awt.Color(232, 228, 242));
-        btnBuscarServicos.setFont(new java.awt.Font("Comic Sans MS", 1, 18)); // NOI18N
-        btnBuscarServicos.setForeground(new java.awt.Color(149, 97, 203));
-        btnBuscarServicos.setText("BUSCAR SERVIÇOS");
-        btnBuscarServicos.setBorder(null);
-        btnBuscarServicos.setRequestFocusEnabled(false);
-        btnBuscarServicos.setRolloverEnabled(false);
+        lblSubtitulo.setFont(new java.awt.Font("sansserif", 0, 13)); // NOI18N
+        lblSubtitulo.setForeground(new java.awt.Color(101, 71, 133));
+        lblSubtitulo.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblSubtitulo.setText("O melhor cuidado para seu pet.");
+        jPanel1.add(lblSubtitulo);
+        lblSubtitulo.setBounds(30, 118, 360, 20);
+
+        btnBuscarServicos.setFont(new java.awt.Font("sansserif", 1, 14)); // NOI18N
+        btnBuscarServicos.setText("Buscar serviços");
+        btnBuscarServicos.setRaio(16);
         btnBuscarServicos.addActionListener(this::btnBuscarServicosActionPerformed);
+        jPanel1.add(btnBuscarServicos);
+        btnBuscarServicos.setBounds(60, 170, 300, 46);
 
-        btnMeusAgendamentos.setBackground(new java.awt.Color(232, 228, 242));
-        btnMeusAgendamentos.setFont(new java.awt.Font("Comic Sans MS", 1, 18)); // NOI18N
-        btnMeusAgendamentos.setForeground(new java.awt.Color(149, 97, 203));
-        btnMeusAgendamentos.setText("MEUS AGENDAMENTOS");
-        btnMeusAgendamentos.setBorder(null);
+        jButton2.setFont(new java.awt.Font("sansserif", 1, 14)); // NOI18N
+        jButton2.setText("Cadastrar estabelecimento");
+        jButton2.setRaio(16);
+        jButton2.addActionListener(this::jButton2ActionPerformed);
+        jPanel1.add(jButton2);
+        jButton2.setBounds(60, 232, 300, 46);
+
+        btnMeusAgendamentos.setFont(new java.awt.Font("sansserif", 1, 14)); // NOI18N
+        btnMeusAgendamentos.setText("Meus agendamentos");
+        btnMeusAgendamentos.setRaio(16);
         btnMeusAgendamentos.addActionListener(this::btnMeusAgendamentosActionPerformed);
+        jPanel1.add(btnMeusAgendamentos);
+        btnMeusAgendamentos.setBounds(60, 294, 300, 46);
 
-        btnSair.setBackground(new java.awt.Color(232, 228, 242));
-        btnSair.setFont(new java.awt.Font("Comic Sans MS", 1, 18)); // NOI18N
-        btnSair.setForeground(new java.awt.Color(149, 97, 203));
-        btnSair.setText("SAIR");
-        btnSair.setBorder(null);
+        btnSair.setFont(new java.awt.Font("sansserif", 1, 13)); // NOI18N
+        btnSair.setForeground(new java.awt.Color(128, 84, 172));
+        btnSair.setText("Sair");
+        btnSair.setContentAreaFilled(false);
+        btnSair.setBorderPainted(false);
+        btnSair.setFocusPainted(false);
+        btnSair.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         btnSair.addActionListener(this::btnSairActionPerformed);
+        jPanel1.add(btnSair);
+        btnSair.setBounds(160, 366, 100, 30);
 
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(150, 150, 150)
-                        .addComponent(jLabel1))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(btnBuscarServicos, javax.swing.GroupLayout.PREFERRED_SIZE, 264, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jButton2))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(btnMeusAgendamentos, javax.swing.GroupLayout.PREFERRED_SIZE, 264, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(btnSair, javax.swing.GroupLayout.PREFERRED_SIZE, 264, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(16, Short.MAX_VALUE))
-        );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(167, 167, 167)
-                .addComponent(jLabel1)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(18, 18, 18)
-                        .addComponent(btnBuscarServicos))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(42, 42, 42)
-                        .addComponent(jButton2))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(90, 90, 90)
-                        .addComponent(btnMeusAgendamentos))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(138, 138, 138)
-                        .addComponent(btnSair)))
-                .addContainerGap(322, Short.MAX_VALUE))
-        );
-
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, 529, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, Short.MAX_VALUE))
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        );
+        getContentPane().add(jPanel1, java.awt.BorderLayout.CENTER);
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -220,11 +194,13 @@ public class Inicio extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnBuscarServicos;
-    private javax.swing.JButton btnMeusAgendamentos;
+    private br.com.velarescare.view.componentes.BotaoArredondado btnBuscarServicos;
+    private br.com.velarescare.view.componentes.BotaoArredondado btnMeusAgendamentos;
     private javax.swing.JButton btnSair;
-    private javax.swing.JButton jButton2;
+    private br.com.velarescare.view.componentes.BotaoArredondado jButton2;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JLabel lblBoasVindas;
+    private javax.swing.JLabel lblSubtitulo;
     // End of variables declaration//GEN-END:variables
 }

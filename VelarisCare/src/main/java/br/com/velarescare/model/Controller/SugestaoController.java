@@ -7,6 +7,8 @@ import br.com.velarescare.model.Model.Estabelecimento;
 import br.com.velarescare.model.Repository.EstabelecimentoRepository;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 
 public class SugestaoController {
 
@@ -64,6 +66,68 @@ public class SugestaoController {
         }
 
         return true;
+    }
+
+    // Troca o nome do dia pela abreviação usada no horário (Segunda vira seg.)
+    public String abreviarDia(String dia) {
+
+        switch (dia) {
+            case "Segunda":
+                return "seg.";
+            case "Terça":
+                return "ter.";
+            case "Quarta":
+                return "qua.";
+            case "Quinta":
+                return "qui.";
+            case "Sexta":
+                return "sex.";
+            case "Sábado":
+                return "sab.";
+            case "Domingo":
+                return "dom.";
+            default:
+                return "";
+        }
+    }
+
+    // Confere se o horário de abertura vem antes do de fechamento.
+    // Horários iguais ou invertidos (ex.: 18:00 até 08:00) não passam.
+    public boolean horarioValido(String horaInicio, String horaFim) {
+
+        try {
+
+            // Transforma o texto "08:30" em um horário de verdade para comparar
+            LocalTime abertura = LocalTime.parse(horaInicio);
+            LocalTime fechamento = LocalTime.parse(horaFim);
+
+            if (abertura.isBefore(fechamento)) {
+                return true;
+            }
+
+        } catch (DateTimeParseException | NullPointerException e) {
+            // Texto que não é horário (ex.: "Selecione") cai aqui
+            return false;
+        }
+
+        return false;
+    }
+
+    // Junta os dias e os horários escolhidos para salvar no banco.
+    // Exemplo: "seg. à sex. 08:00 - 18:00" ou "seg. 08:00 - 18:00".
+    public String montarHorarioFuncionamento(String diaInicio, String diaFim,
+            String horaInicio, String horaFim) {
+
+        String dias;
+
+        // Se começa e termina no mesmo dia, mostra o dia uma vez só
+        if (diaInicio.equals(diaFim)) {
+            dias = abreviarDia(diaInicio);
+        } else {
+            dias = abreviarDia(diaInicio) + " à " + abreviarDia(diaFim);
+        }
+
+        return dias + " " + horaInicio + " - " + horaFim;
     }
 
     public boolean validarFotografias(Estabelecimento estabelecimento) {
