@@ -4,67 +4,102 @@
  */
 package View;
 
-import Controller.ServicoController;
-import Model.Servicos;
-import java.util.ArrayList;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
-import javax.swing.table.DefaultTableModel;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 
 /**
  *
  * @author Isabel
  */
 public class BuscarServicos extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(BuscarServicos.class.getName());
 
     /**
      * Creates new form BuscarServicos
      */
-    private ArrayList<Servicos> servicosExibidos = new ArrayList<>();
-     private final ServicoController controller;
-     
     public BuscarServicos() {
         initComponents();
-        
-        controller = new ServicoController();
-        
-        setLocationRelativeTo(null);
-    }
-    
-    private void preencherTabela(ArrayList<Servicos> lista){
-        servicosExibidos = new ArrayList<>(lista);
-        
-        DefaultTableModel modelo = (DefaultTableModel) tblServicos.getModel();
-        
-        modelo.setRowCount(0);
-        
-        for(Servicos servico : servicosExibidos){
-            Object[] linha = {
-                servico.getNome(), servico.getCategoria(), servico.getBairro()
-            };
-            
-            modelo.addRow(linha);
-        }
-                
-         iblResultados.setText("Serviços encontrados: " + servicosExibidos.size());      
-    }
-    
-    private void buscarPorCategoria(String categoria){
-            try{
-                String bairro = cmbBairro.getSelectedItem().toString();
-                
-                ArrayList<Servicos> resultados = controller.filtrarCategoria(categoria, bairro);
-                preencherTabela(resultados);
-                    if(resultados.isEmpty()){
-                        JOptionPane.showMessageDialog(this, "Nenhum serviço encontrado para" + categoria + "no bairro selecionado.");
-                    }
 
-            }catch(Exception erro){
-                JOptionPane.showMessageDialog(this, "Erro ao buscar serviços: " + erro.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        setLocationRelativeTo(null);
+
+        configurarBusca();
+        aplicarFiltros();
+    }
+
+    private void aplicarFiltros() {
+
+        String nome = normalizar(txtBuscarServicos.getText());
+
+        String bairro = normalizar(cmbBairro.getSelectedItem().toString());
+
+        String categoria = normalizar(cmbCategoria.getSelectedItem().toString());
+
+        pnlCard1.setVisible(correspondeFiltro(lblNome1, lblBairro1, lblServico1, nome, bairro, categoria));
+
+        pnlCard2.setVisible(correspondeFiltro(lblNome2, lblBairro2, lblServico2, nome, bairro, categoria));
+
+        pnlCard3.setVisible(correspondeFiltro(lblNome3, lblBairro3, lblServico3, nome, bairro, categoria));
+
+        jPanel4.revalidate();
+        jPanel4.repaint();
+    }
+
+    private boolean correspondeFiltro(JLabel lblNome, JLabel lblBairro, JLabel lblServico, String nome, String bairro, String categoria) {
+
+        boolean nomeValido = normalizar(lblNome.getText()).contains(nome);
+
+        boolean bairroValido = bairro.equals("todos os bairros") || normalizar(lblBairro.getText()).equals(bairro);
+
+        boolean categoriaValida = categoria.equals("todas as categorias") || normalizar(lblServico.getText()).contains(categoria);
+
+        return nomeValido && bairroValido && categoriaValida;
+    }
+
+    private void buscarPorNome() {
+        aplicarFiltros();
+    }
+
+    private void configurarBusca() {
+        txtBuscarServicos.getDocument().addDocumentListener(new DocumentListener() {
+
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                buscarPorNome();
             }
-        
-        }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                buscarPorNome();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                buscarPorNome();
+            }
+        });
+    }
+
+    private void buscarPorCategoria(String categoria) {
+
+        cmbCategoria.setSelectedItem(categoria);
+    }
+
+    private String normalizar(String texto) {
+
+        return java.text.Normalizer.normalize(texto.toLowerCase().trim(), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+    }
+
+    private void exibirDetalhes(
+            JLabel nome, JLabel servico, JLabel bairro, JLabel horario, JLabel nota) {
+
+        String detalhes = "Empresa: " + nome.getText() + "\nServiço: " + servico.getText()
+                + "\nBairro: " + bairro.getText() + "\nHorário: " + horario.getText() + "\n" + nota.getText();
+
+        JOptionPane.showMessageDialog(this, detalhes, "Detalhes do Serviço", JOptionPane.INFORMATION_MESSAGE);
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -93,10 +128,34 @@ public class BuscarServicos extends javax.swing.JFrame {
         btnTaxiDog = new javax.swing.JButton();
         btnVacinacao = new javax.swing.JButton();
         btnProdutosPet = new javax.swing.JButton();
-        iblResultados = new javax.swing.JLabel();
-        jScrollPane2 = new javax.swing.JScrollPane();
-        tblServicos = new javax.swing.JTable();
-        btnVerDetalhes = new javax.swing.JButton();
+        btnLimparFiltros = new javax.swing.JButton();
+        jLabel5 = new javax.swing.JLabel();
+        pnlResultados = new javax.swing.JScrollPane();
+        jPanel4 = new javax.swing.JPanel();
+        pnlCard1 = new javax.swing.JPanel();
+        lblFoto1 = new javax.swing.JLabel();
+        lblNome1 = new javax.swing.JLabel();
+        lblNota1 = new javax.swing.JLabel();
+        lblServico1 = new javax.swing.JLabel();
+        lblBairro1 = new javax.swing.JLabel();
+        lblHorario1 = new javax.swing.JLabel();
+        btnDetalhes1 = new javax.swing.JButton();
+        pnlCard2 = new javax.swing.JPanel();
+        lblFoto2 = new javax.swing.JLabel();
+        lblNome2 = new javax.swing.JLabel();
+        lblNota2 = new javax.swing.JLabel();
+        lblServico2 = new javax.swing.JLabel();
+        lblBairro2 = new javax.swing.JLabel();
+        lblHorario2 = new javax.swing.JLabel();
+        btnDetalhes2 = new javax.swing.JButton();
+        pnlCard3 = new javax.swing.JPanel();
+        lblFoto3 = new javax.swing.JLabel();
+        lblNome3 = new javax.swing.JLabel();
+        lblNota3 = new javax.swing.JLabel();
+        lblServico3 = new javax.swing.JLabel();
+        lblBairro3 = new javax.swing.JLabel();
+        lblHorario3 = new javax.swing.JLabel();
+        btnDetalhes3 = new javax.swing.JButton();
 
         jTable1.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -133,14 +192,18 @@ public class BuscarServicos extends javax.swing.JFrame {
         jLabel4.setText("Bairro");
 
         cmbBairro.setBackground(new java.awt.Color(232, 228, 242));
-        cmbBairro.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Setor Bueno", "Setor Oeste", "Setor Marista", "Jardim America", "Setor Pedro Ludovico", "Setor Leste Universitario", "Setor Campinas", "Jardim Goiás" }));
+        cmbBairro.setForeground(new java.awt.Color(0, 0, 0));
+        cmbBairro.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Todos os Bairros", "Setor Bueno", "Setor Central", "Setor Marista", "Jardim America", "Setor Pedro Ludovico", "Setor Leste Universitario", "Setor Campinas", "Jardim Goiás", " " }));
+        cmbBairro.addActionListener(this::cmbBairroActionPerformed);
 
         jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(149, 97, 203));
         jLabel2.setText("Categoria");
 
         cmbCategoria.setBackground(new java.awt.Color(232, 228, 242));
-        cmbCategoria.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Todas as Categorias" }));
+        cmbCategoria.setForeground(new java.awt.Color(0, 0, 0));
+        cmbCategoria.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Todas as Categorias", "Banho e Tosa", "Clinica Veterinaria", "Hotel Pet", "Taxi Dog", "Vacinação", "Produtos Pet" }));
+        cmbCategoria.addActionListener(this::cmbCategoriaActionPerformed);
 
         jPanel3.setBackground(new java.awt.Color(232, 228, 242));
 
@@ -149,28 +212,40 @@ public class BuscarServicos extends javax.swing.JFrame {
         jLabel3.setText("Filtros Rápidos");
 
         btnBanhoTosa.setBackground(new java.awt.Color(232, 228, 242));
+        btnBanhoTosa.setForeground(new java.awt.Color(0, 0, 0));
         btnBanhoTosa.setText("Banho e Tosa");
         btnBanhoTosa.addActionListener(this::btnBanhoTosaActionPerformed);
 
         btnClinicaVeterinaria.setBackground(new java.awt.Color(232, 228, 242));
+        btnClinicaVeterinaria.setForeground(new java.awt.Color(0, 0, 0));
         btnClinicaVeterinaria.setText("Clinica Veterinaria");
         btnClinicaVeterinaria.addActionListener(this::btnClinicaVeterinariaActionPerformed);
 
         btnHotelPet.setBackground(new java.awt.Color(232, 228, 242));
+        btnHotelPet.setForeground(new java.awt.Color(0, 0, 0));
         btnHotelPet.setText("Hotel Pet");
         btnHotelPet.addActionListener(this::btnHotelPetActionPerformed);
 
         btnTaxiDog.setBackground(new java.awt.Color(232, 228, 242));
+        btnTaxiDog.setForeground(new java.awt.Color(0, 0, 0));
         btnTaxiDog.setText("Taxi Dog");
         btnTaxiDog.addActionListener(this::btnTaxiDogActionPerformed);
 
         btnVacinacao.setBackground(new java.awt.Color(232, 228, 242));
+        btnVacinacao.setForeground(new java.awt.Color(0, 0, 0));
         btnVacinacao.setText("Vacinação");
         btnVacinacao.addActionListener(this::btnVacinacaoActionPerformed);
 
         btnProdutosPet.setBackground(new java.awt.Color(232, 228, 242));
+        btnProdutosPet.setForeground(new java.awt.Color(0, 0, 0));
         btnProdutosPet.setText("Produtos Pet");
         btnProdutosPet.addActionListener(this::btnProdutosPetActionPerformed);
+
+        btnLimparFiltros.setBackground(new java.awt.Color(155, 89, 208));
+        btnLimparFiltros.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnLimparFiltros.setForeground(new java.awt.Color(255, 255, 255));
+        btnLimparFiltros.setText("Limpar Filtros");
+        btnLimparFiltros.addActionListener(this::btnLimparFiltrosActionPerformed);
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
@@ -182,21 +257,22 @@ public class BuscarServicos extends javax.swing.JFrame {
                     .addGroup(jPanel3Layout.createSequentialGroup()
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(jPanel3Layout.createSequentialGroup()
-                                .addComponent(btnHotelPet)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(btnTaxiDog)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(btnVacinacao)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(btnProdutosPet))
-                            .addGroup(jPanel3Layout.createSequentialGroup()
                                 .addComponent(btnBanhoTosa)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(btnClinicaVeterinaria)))
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                .addComponent(btnClinicaVeterinaria))
+                            .addComponent(jLabel3))
+                        .addContainerGap(317, Short.MAX_VALUE))
                     .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addComponent(jLabel3)
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                        .addComponent(btnHotelPet)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnTaxiDog)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnVacinacao)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnProdutosPet)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnLimparFiltros)
+                        .addGap(20, 20, 20))))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -212,31 +288,14 @@ public class BuscarServicos extends javax.swing.JFrame {
                     .addComponent(btnHotelPet)
                     .addComponent(btnTaxiDog)
                     .addComponent(btnVacinacao)
-                    .addComponent(btnProdutosPet))
+                    .addComponent(btnProdutosPet)
+                    .addComponent(btnLimparFiltros))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
-        iblResultados.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        iblResultados.setForeground(new java.awt.Color(149, 97, 203));
-        iblResultados.setText("Serviços encontrados");
-
-        tblServicos.setBackground(new java.awt.Color(232, 228, 242));
-        tblServicos.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null},
-                {null, null, null},
-                {null, null, null},
-                {null, null, null}
-            },
-            new String [] {
-                "Nome", "Categoria", "Bairro"
-            }
-        ));
-        jScrollPane2.setViewportView(tblServicos);
-
-        btnVerDetalhes.setBackground(new java.awt.Color(232, 228, 242));
-        btnVerDetalhes.setText("Ver Detalhes");
-        btnVerDetalhes.addActionListener(this::btnVerDetalhesActionPerformed);
+        jLabel5.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        jLabel5.setForeground(new java.awt.Color(149, 97, 203));
+        jLabel5.setText("Servicos Encontrados");
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -246,29 +305,21 @@ public class BuscarServicos extends javax.swing.JFrame {
                 .addContainerGap()
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addGap(6, 6, 6)
+                        .addComponent(jLabel5)
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(jPanel2Layout.createSequentialGroup()
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel4)
-                            .addComponent(cmbBairro, javax.swing.GroupLayout.PREFERRED_SIZE, 191, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addGroup(jPanel2Layout.createSequentialGroup()
-                                .addComponent(jLabel2)
-                                .addGap(121, 121, 121))
-                            .addGroup(jPanel2Layout.createSequentialGroup()
-                                .addComponent(cmbCategoria, javax.swing.GroupLayout.PREFERRED_SIZE, 197, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addContainerGap())))
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addComponent(iblResultados)
-                        .addContainerGap(300, Short.MAX_VALUE))
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(jPanel3, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jScrollPane2, javax.swing.GroupLayout.Alignment.LEADING))
+                            .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
+                                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(cmbBairro, javax.swing.GroupLayout.PREFERRED_SIZE, 191, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(jLabel4))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel2)
+                                    .addComponent(cmbCategoria, javax.swing.GroupLayout.PREFERRED_SIZE, 197, javax.swing.GroupLayout.PREFERRED_SIZE))))
                         .addContainerGap())))
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(btnVerDetalhes, javax.swing.GroupLayout.PREFERRED_SIZE, 121, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap())
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -277,33 +328,267 @@ public class BuscarServicos extends javax.swing.JFrame {
                     .addComponent(jLabel4)
                     .addComponent(jLabel2))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(cmbBairro)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(cmbBairro, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(cmbCategoria, javax.swing.GroupLayout.PREFERRED_SIZE, 39, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(42, 42, 42)
                 .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(iblResultados)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 123, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 12, Short.MAX_VALUE)
-                .addComponent(btnVerDetalhes, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(23, 23, 23))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 9, Short.MAX_VALUE)
+                .addComponent(jLabel5))
         );
+
+        pnlResultados.setBackground(new java.awt.Color(231, 226, 240));
+        pnlResultados.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+
+        jPanel4.setLayout(new javax.swing.BoxLayout(jPanel4, javax.swing.BoxLayout.Y_AXIS));
+
+        pnlCard1.setBackground(new java.awt.Color(216, 216, 216));
+
+        lblFoto1.setBackground(new java.awt.Color(200, 180, 232));
+        lblFoto1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblFoto1.setText("Foto");
+        lblFoto1.setOpaque(true);
+
+        lblNome1.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblNome1.setForeground(new java.awt.Color(0, 0, 0));
+        lblNome1.setText("Velaris Banho e Tosa");
+
+        lblNota1.setForeground(new java.awt.Color(0, 0, 0));
+        lblNota1.setText("Nota: 4.9 (128 avaliações)");
+
+        lblServico1.setForeground(new java.awt.Color(0, 0, 0));
+        lblServico1.setText("Banho e Tosa");
+
+        lblBairro1.setFont(new java.awt.Font("Segoe UI", 1, 11)); // NOI18N
+        lblBairro1.setForeground(new java.awt.Color(0, 0, 0));
+        lblBairro1.setText("Setor Central");
+
+        lblHorario1.setForeground(new java.awt.Color(0, 0, 0));
+        lblHorario1.setText("Seg a Sáb: 8h às 18h");
+
+        btnDetalhes1.setBackground(new java.awt.Color(155, 89, 208));
+        btnDetalhes1.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnDetalhes1.setForeground(new java.awt.Color(255, 255, 255));
+        btnDetalhes1.setText("Ver Detalhes");
+        btnDetalhes1.addActionListener(this::btnDetalhes1ActionPerformed);
+
+        javax.swing.GroupLayout pnlCard1Layout = new javax.swing.GroupLayout(pnlCard1);
+        pnlCard1.setLayout(pnlCard1Layout);
+        pnlCard1Layout.setHorizontalGroup(
+            pnlCard1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlCard1Layout.createSequentialGroup()
+                .addGap(12, 12, 12)
+                .addComponent(lblFoto1, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(12, 12, 12)
+                .addGroup(pnlCard1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(pnlCard1Layout.createSequentialGroup()
+                        .addComponent(lblHorario1)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 180, Short.MAX_VALUE)
+                        .addComponent(btnDetalhes1))
+                    .addGroup(pnlCard1Layout.createSequentialGroup()
+                        .addGroup(pnlCard1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblNome1)
+                            .addComponent(lblNota1)
+                            .addComponent(lblServico1)
+                            .addComponent(lblBairro1))
+                        .addGap(0, 0, Short.MAX_VALUE)))
+                .addGap(12, 12, 12))
+        );
+        pnlCard1Layout.setVerticalGroup(
+            pnlCard1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlCard1Layout.createSequentialGroup()
+                .addGroup(pnlCard1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(pnlCard1Layout.createSequentialGroup()
+                        .addGap(12, 12, 12)
+                        .addComponent(lblFoto1, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(pnlCard1Layout.createSequentialGroup()
+                        .addGap(10, 10, 10)
+                        .addComponent(lblNome1)
+                        .addGap(7, 7, 7)
+                        .addComponent(lblNota1)
+                        .addGap(8, 8, 8)
+                        .addComponent(lblServico1)
+                        .addGap(2, 2, 2)
+                        .addComponent(lblBairro1)
+                        .addGap(6, 6, 6)
+                        .addGroup(pnlCard1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(lblHorario1)
+                            .addComponent(btnDetalhes1))))
+                .addGap(11, 11, 11))
+        );
+
+        jPanel4.add(pnlCard1);
+
+        pnlCard2.setBackground(new java.awt.Color(216, 216, 216));
+
+        lblFoto2.setBackground(new java.awt.Color(200, 180, 232));
+        lblFoto2.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblFoto2.setText("Foto");
+        lblFoto2.setOpaque(true);
+
+        lblNome2.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblNome2.setForeground(new java.awt.Color(0, 0, 0));
+        lblNome2.setText("Amigo Pet Care");
+
+        lblNota2.setForeground(new java.awt.Color(0, 0, 0));
+        lblNota2.setText("Nota: 4.7 (96 avaliações)");
+
+        lblServico2.setForeground(new java.awt.Color(0, 0, 0));
+        lblServico2.setText("Clínica Veterinária e Vacinação");
+
+        lblBairro2.setFont(new java.awt.Font("Segoe UI", 1, 11)); // NOI18N
+        lblBairro2.setForeground(new java.awt.Color(0, 0, 0));
+        lblBairro2.setText("Jardim América");
+
+        lblHorario2.setForeground(new java.awt.Color(0, 0, 0));
+        lblHorario2.setText("Seg a Sex: 9h às 17h");
+
+        btnDetalhes2.setBackground(new java.awt.Color(155, 89, 208));
+        btnDetalhes2.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnDetalhes2.setForeground(new java.awt.Color(255, 255, 255));
+        btnDetalhes2.setText("Ver Detalhes");
+        btnDetalhes2.addActionListener(this::btnDetalhes2ActionPerformed);
+
+        javax.swing.GroupLayout pnlCard2Layout = new javax.swing.GroupLayout(pnlCard2);
+        pnlCard2.setLayout(pnlCard2Layout);
+        pnlCard2Layout.setHorizontalGroup(
+            pnlCard2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlCard2Layout.createSequentialGroup()
+                .addGap(12, 12, 12)
+                .addComponent(lblFoto2, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(12, 12, 12)
+                .addGroup(pnlCard2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(pnlCard2Layout.createSequentialGroup()
+                        .addComponent(lblHorario2)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 182, Short.MAX_VALUE)
+                        .addComponent(btnDetalhes2))
+                    .addGroup(pnlCard2Layout.createSequentialGroup()
+                        .addGroup(pnlCard2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblNome2)
+                            .addComponent(lblNota2)
+                            .addComponent(lblServico2)
+                            .addComponent(lblBairro2))
+                        .addGap(0, 0, Short.MAX_VALUE)))
+                .addGap(12, 12, 12))
+        );
+        pnlCard2Layout.setVerticalGroup(
+            pnlCard2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlCard2Layout.createSequentialGroup()
+                .addGroup(pnlCard2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(pnlCard2Layout.createSequentialGroup()
+                        .addGap(12, 12, 12)
+                        .addComponent(lblFoto2, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(pnlCard2Layout.createSequentialGroup()
+                        .addGap(10, 10, 10)
+                        .addComponent(lblNome2)
+                        .addGap(7, 7, 7)
+                        .addComponent(lblNota2)
+                        .addGap(8, 8, 8)
+                        .addComponent(lblServico2)
+                        .addGap(2, 2, 2)
+                        .addComponent(lblBairro2)
+                        .addGap(6, 6, 6)
+                        .addGroup(pnlCard2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(lblHorario2)
+                            .addComponent(btnDetalhes2))))
+                .addGap(11, 11, 11))
+        );
+
+        jPanel4.add(pnlCard2);
+
+        pnlCard3.setBackground(new java.awt.Color(216, 216, 216));
+
+        lblFoto3.setBackground(new java.awt.Color(200, 180, 232));
+        lblFoto3.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblFoto3.setText("Foto");
+        lblFoto3.setOpaque(true);
+
+        lblNome3.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblNome3.setForeground(new java.awt.Color(0, 0, 0));
+        lblNome3.setText("Pet House");
+
+        lblNota3.setForeground(new java.awt.Color(0, 0, 0));
+        lblNota3.setText("Nota: 4.6 (19 avaliações)");
+
+        lblServico3.setForeground(new java.awt.Color(0, 0, 0));
+        lblServico3.setText("Hotel Pet + Taxi Dog");
+
+        lblBairro3.setFont(new java.awt.Font("Segoe UI", 1, 11)); // NOI18N
+        lblBairro3.setForeground(new java.awt.Color(0, 0, 0));
+        lblBairro3.setText("Setor Bueno");
+
+        lblHorario3.setForeground(new java.awt.Color(0, 0, 0));
+        lblHorario3.setText("Seg a Dom: 7h às 20h");
+
+        btnDetalhes3.setBackground(new java.awt.Color(155, 89, 208));
+        btnDetalhes3.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnDetalhes3.setForeground(new java.awt.Color(255, 255, 255));
+        btnDetalhes3.setText("Ver Detalhes");
+        btnDetalhes3.addActionListener(this::btnDetalhes3ActionPerformed);
+
+        javax.swing.GroupLayout pnlCard3Layout = new javax.swing.GroupLayout(pnlCard3);
+        pnlCard3.setLayout(pnlCard3Layout);
+        pnlCard3Layout.setHorizontalGroup(
+            pnlCard3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlCard3Layout.createSequentialGroup()
+                .addGap(12, 12, 12)
+                .addComponent(lblFoto3, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(12, 12, 12)
+                .addGroup(pnlCard3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(pnlCard3Layout.createSequentialGroup()
+                        .addComponent(lblHorario3)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 173, Short.MAX_VALUE)
+                        .addComponent(btnDetalhes3))
+                    .addGroup(pnlCard3Layout.createSequentialGroup()
+                        .addGroup(pnlCard3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblNome3)
+                            .addComponent(lblNota3)
+                            .addComponent(lblServico3)
+                            .addComponent(lblBairro3))
+                        .addGap(0, 0, Short.MAX_VALUE)))
+                .addGap(12, 12, 12))
+        );
+        pnlCard3Layout.setVerticalGroup(
+            pnlCard3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlCard3Layout.createSequentialGroup()
+                .addGroup(pnlCard3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(pnlCard3Layout.createSequentialGroup()
+                        .addGap(12, 12, 12)
+                        .addComponent(lblFoto3, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(pnlCard3Layout.createSequentialGroup()
+                        .addGap(10, 10, 10)
+                        .addComponent(lblNome3)
+                        .addGap(7, 7, 7)
+                        .addComponent(lblNota3)
+                        .addGap(8, 8, 8)
+                        .addComponent(lblServico3)
+                        .addGap(2, 2, 2)
+                        .addComponent(lblBairro3)
+                        .addGap(6, 6, 6)
+                        .addGroup(pnlCard3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(lblHorario3)
+                            .addComponent(btnDetalhes3))))
+                .addGap(11, 11, 11))
+        );
+
+        jPanel4.add(pnlCard3);
+
+        pnlResultados.setViewportView(jPanel4);
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(txtBuscarServicos)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(0, 0, Short.MAX_VALUE))
-                    .addComponent(txtBuscarServicos))
+                    .addComponent(pnlResultados, javax.swing.GroupLayout.DEFAULT_SIZE, 555, Short.MAX_VALUE))
                 .addContainerGap())
-            .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -314,14 +599,17 @@ public class BuscarServicos extends javax.swing.JFrame {
                 .addComponent(txtBuscarServicos, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(12, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(pnlResultados, javax.swing.GroupLayout.PREFERRED_SIZE, 314, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -331,61 +619,75 @@ public class BuscarServicos extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-   
-    private void txtBuscarServicosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBuscarServicosActionPerformed
+    private void btnProdutosPetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProdutosPetActionPerformed
         // TODO add your handling code here:
-        
-        
-    }//GEN-LAST:event_txtBuscarServicosActionPerformed
-
-    private void btnBanhoTosaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBanhoTosaActionPerformed
-        // TODO add your handling code here:
-        buscarPorCategoria("Banho e Tosa");
-    }//GEN-LAST:event_btnBanhoTosaActionPerformed
-
-    private void btnClinicaVeterinariaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClinicaVeterinariaActionPerformed
-        // TODO add your handling code here:
-        buscarPorCategoria("Clinica Veterinaria");
-    }//GEN-LAST:event_btnClinicaVeterinariaActionPerformed
-
-    private void btnHotelPetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHotelPetActionPerformed
-        // TODO add your handling code here:
-        buscarPorCategoria("Hotel Pet");
-    }//GEN-LAST:event_btnHotelPetActionPerformed
-
-    private void btnTaxiDogActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTaxiDogActionPerformed
-        // TODO add your handling code here:
-        buscarPorCategoria("Taxi Dog");
-    }//GEN-LAST:event_btnTaxiDogActionPerformed
+        buscarPorCategoria("Produtos Pet");
+    }//GEN-LAST:event_btnProdutosPetActionPerformed
 
     private void btnVacinacaoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVacinacaoActionPerformed
         // TODO add your handling code here:
         buscarPorCategoria("Vacinação");
     }//GEN-LAST:event_btnVacinacaoActionPerformed
 
-    private void btnProdutosPetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProdutosPetActionPerformed
+    private void btnTaxiDogActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTaxiDogActionPerformed
         // TODO add your handling code here:
-        buscarPorCategoria("Produtos Pet");
-    }//GEN-LAST:event_btnProdutosPetActionPerformed
+        buscarPorCategoria("Taxi Dog");
+    }//GEN-LAST:event_btnTaxiDogActionPerformed
 
-    private void btnVerDetalhesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVerDetalhesActionPerformed
+    private void btnHotelPetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHotelPetActionPerformed
         // TODO add your handling code here:
-        try{
-            int linha = tblServicos.getSelectedRow();
-            
-            if(linha == -1){
-            JOptionPane.showMessageDialog(this, "Selecione um serviço na tabela.");
-                return;
-            }
-        int indice = tblServicos.convertColumnIndexToModel(linha);
-        Servicos servico = servicosExibidos.get(indice);
-        
-        JOptionPane.showMessageDialog(this, servico.exibirDetalhes(),"Detalhe do Serviço", JOptionPane.INFORMATION_MESSAGE);
-        }catch(Exception erro){
-            JOptionPane.showInternalMessageDialog(this, "Erro ao abrir detalhes: " + erro.getMessage());
-        }
-        
-    }//GEN-LAST:event_btnVerDetalhesActionPerformed
+        buscarPorCategoria("Hotel Pet");
+    }//GEN-LAST:event_btnHotelPetActionPerformed
+
+    private void btnClinicaVeterinariaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClinicaVeterinariaActionPerformed
+        // TODO add your handling code here:
+        buscarPorCategoria("Clinica Veterinaria");
+    }//GEN-LAST:event_btnClinicaVeterinariaActionPerformed
+
+    private void btnBanhoTosaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBanhoTosaActionPerformed
+        // TODO add your handling code here:
+        buscarPorCategoria("Banho e Tosa");
+    }//GEN-LAST:event_btnBanhoTosaActionPerformed
+
+    private void txtBuscarServicosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBuscarServicosActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtBuscarServicosActionPerformed
+
+    private void btnDetalhes1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDetalhes1ActionPerformed
+        exibirDetalhes(lblNome1, lblServico1, lblBairro1, lblHorario1, lblNota1);
+        JOptionPane.showMessageDialog(this, "Velaris Banho e Tosa\nServiço: Banho e Tosa\nBairro: Centro\nHorário: Seg a Sáb: 8h às 18h\nNota: 4.9 (128 avaliações)");
+    }//GEN-LAST:event_btnDetalhes1ActionPerformed
+
+    private void btnDetalhes2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDetalhes2ActionPerformed
+        exibirDetalhes(lblNome2, lblServico2, lblBairro2, lblHorario2, lblNota2);
+        JOptionPane.showMessageDialog(this, "Amigo Pet Care\nServiço: Clínica Veterinária e Vacinação\nBairro: Jardim América\nHorário: Seg a Sex: 9h às 17h\nNota: 4.7 (96 avaliações)");
+    }//GEN-LAST:event_btnDetalhes2ActionPerformed
+
+    private void btnDetalhes3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDetalhes3ActionPerformed
+        exibirDetalhes(lblNome3, lblServico3, lblBairro3, lblHorario3, lblNota3);
+        JOptionPane.showMessageDialog(this, "Pet House\nServiço: Hotel Pet + Taxi Dog\nBairro: Vila Madalena\nHorário: Seg a Dom: 7h às 20h\nNota: 4.6 (19 avaliações)");
+    }//GEN-LAST:event_btnDetalhes3ActionPerformed
+
+    private void cmbBairroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbBairroActionPerformed
+        // TODO add your handling code here:
+        aplicarFiltros();
+    }//GEN-LAST:event_cmbBairroActionPerformed
+
+    private void cmbCategoriaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbCategoriaActionPerformed
+        // TODO add your handling code here:
+        aplicarFiltros();
+    }//GEN-LAST:event_cmbCategoriaActionPerformed
+
+    private void btnLimparFiltrosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimparFiltrosActionPerformed
+        // TODO add your handling code here:
+        txtBuscarServicos.setText("");
+
+        cmbBairro.setSelectedIndex(0);
+
+        cmbCategoria.setSelectedIndex(0);
+
+        aplicarFiltros();
+    }//GEN-LAST:event_btnLimparFiltrosActionPerformed
 
     /**
      * @param args the command line arguments
@@ -415,25 +717,49 @@ public class BuscarServicos extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBanhoTosa;
     private javax.swing.JButton btnClinicaVeterinaria;
+    private javax.swing.JButton btnDetalhes1;
+    private javax.swing.JButton btnDetalhes2;
+    private javax.swing.JButton btnDetalhes3;
     private javax.swing.JButton btnHotelPet;
+    private javax.swing.JButton btnLimparFiltros;
     private javax.swing.JButton btnProdutosPet;
     private javax.swing.JButton btnTaxiDog;
     private javax.swing.JButton btnVacinacao;
-    private javax.swing.JButton btnVerDetalhes;
     private javax.swing.JComboBox<String> cmbBairro;
     private javax.swing.JComboBox<String> cmbCategoria;
-    private javax.swing.JLabel iblResultados;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
+    private javax.swing.JPanel jPanel4;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JTable jTable1;
-    private javax.swing.JTable tblServicos;
+    private javax.swing.JLabel lblBairro1;
+    private javax.swing.JLabel lblBairro2;
+    private javax.swing.JLabel lblBairro3;
+    private javax.swing.JLabel lblFoto1;
+    private javax.swing.JLabel lblFoto2;
+    private javax.swing.JLabel lblFoto3;
+    private javax.swing.JLabel lblHorario1;
+    private javax.swing.JLabel lblHorario2;
+    private javax.swing.JLabel lblHorario3;
+    private javax.swing.JLabel lblNome1;
+    private javax.swing.JLabel lblNome2;
+    private javax.swing.JLabel lblNome3;
+    private javax.swing.JLabel lblNota1;
+    private javax.swing.JLabel lblNota2;
+    private javax.swing.JLabel lblNota3;
+    private javax.swing.JLabel lblServico1;
+    private javax.swing.JLabel lblServico2;
+    private javax.swing.JLabel lblServico3;
+    private javax.swing.JPanel pnlCard1;
+    private javax.swing.JPanel pnlCard2;
+    private javax.swing.JPanel pnlCard3;
+    private javax.swing.JScrollPane pnlResultados;
     private javax.swing.JTextField txtBuscarServicos;
     // End of variables declaration//GEN-END:variables
 }
