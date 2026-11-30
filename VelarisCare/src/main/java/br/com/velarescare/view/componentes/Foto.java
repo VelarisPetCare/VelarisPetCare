@@ -10,7 +10,9 @@ import java.io.IOException;
 import javax.imageio.ImageIO;
 import javax.swing.JPanel;
 
-/** Fotografia de /imagens com cantos arredondados (raio negativo = círculo). */
+/**
+ * Fotografia de /imagens com cantos arredondados (raio negativo = círculo).
+ */
 public class Foto extends JPanel {
 
     private String imagem = "";
@@ -26,7 +28,9 @@ public class Foto extends JPanel {
         return imagem;
     }
 
-    /** Nome do arquivo dentro de src/main/resources/imagens. */
+    /**
+     * Nome do arquivo dentro de src/main/resources/imagens.
+     */
     public void setImagem(String imagem) {
         this.imagem = imagem;
         figura = null;
@@ -37,6 +41,13 @@ public class Foto extends JPanel {
                 System.err.println("Imagem não encontrada: " + imagem);
             }
         }
+        repaint();
+    }
+    // Receber uma fotografia selecionada pelo usuário
+
+    public void setFigura(Image figura) {
+        this.imagem = "";
+        this.figura = figura;
         repaint();
     }
 

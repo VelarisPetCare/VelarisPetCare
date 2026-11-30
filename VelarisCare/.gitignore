@@ -37,3 +37,5 @@ build/
 
 ### Mac OS ###
 .DS_Store
+### Configuracao local do banco (tem senha) ###
+db.properties
