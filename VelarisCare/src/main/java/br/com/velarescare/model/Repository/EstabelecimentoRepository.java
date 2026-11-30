@@ -19,6 +19,8 @@ import java.sql.SQLException;
 import java.sql.ResultSet;
 //Identificar o tipo SQL de um parâmetro, inclusive quando ele é nulo.
 import java.sql.Types;
+//Guardar a lista de estabelecimentos encontrados na busca.
+import java.util.ArrayList;
 
 public class EstabelecimentoRepository {
 
@@ -91,5 +93,128 @@ public class EstabelecimentoRepository {
             // Executar o cadastro das fotografias
             stmt.executeUpdate();
         }
+    }
+
+    //Filtro do Estabelecimento por ID
+    public Estabelecimento buscarPorId(
+            int idEstabelecimento,
+            Connection conexao) throws SQLException {
+
+        // Comando SQL para buscar os dados e fotografias
+        String sql = "SELECT e.*, "
+                + "f.fotografias[1] AS foto_principal, "
+                + "f.fotografias[2] AS foto_2, "
+                + "f.fotografias[3] AS foto_3, "
+                + "f.fotografias[4] AS foto_4 "
+                + "FROM estabelecimento e "
+                + "LEFT JOIN fotografia_estabelecimento f "
+                + "ON e.id_estabelecimento = f.id_estabelecimento "
+                + "WHERE e.id_estabelecimento = ?";
+
+        try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+
+            // Informar o ID que será pesquisado
+            stmt.setInt(1, idEstabelecimento);
+
+            // Executar a consulta
+            try (ResultSet rs = stmt.executeQuery()) {
+
+                // Verificar se encontrou o estabelecimento
+                if (rs.next()) {
+
+                    // Criar um objeto vazio
+                    Estabelecimento estabelecimento
+                            = new Estabelecimento();
+
+                    // Preencher os atributos do Model
+                    estabelecimento.setIdEstabelecimento(
+                            rs.getInt("id_estabelecimento"));
+
+                    estabelecimento.setNome(rs.getString("nome"));
+                    estabelecimento.setCategoria(rs.getString("categoria"));
+                    estabelecimento.setBairro(rs.getString("bairro"));
+                    estabelecimento.setEndereco(rs.getString("endereco"));
+                    estabelecimento.setTelefone(rs.getString("telefone"));
+
+                    estabelecimento.setHorarioFuncionamento(
+                            rs.getString("horario_funcionamento"));
+
+                    estabelecimento.setDescricao(
+                            rs.getString("descricao"));
+
+                    estabelecimento.setNomeSolicitante(
+                            rs.getString("nome_solicitante"));
+
+                    // Recuperar as fotografias do banco
+                    byte[][] fotografias = new byte[4][];
+
+                    fotografias[0] = rs.getBytes("foto_principal");
+                    fotografias[1] = rs.getBytes("foto_2");
+                    fotografias[2] = rs.getBytes("foto_3");
+                    fotografias[3] = rs.getBytes("foto_4");
+
+                    // Armazenar as fotografias no Model
+                    estabelecimento.setFotografias(fotografias);
+
+                    // Retornar o estabelecimento encontrado
+                    return estabelecimento;
+                }
+            }
+        }
+
+        // Caso nenhum estabelecimento seja encontrado
+        return null;
+    }
+
+    // Busca os estabelecimentos para a tela de busca e filtros.
+    // Quando o bairro ou a categoria chegam vazios, aquele filtro é ignorado.
+    public ArrayList<Estabelecimento> buscar(String nome,
+            String bairro, String categoria,
+            Connection conexao) throws SQLException {
+
+        ArrayList<Estabelecimento> lista = new ArrayList<>();
+
+        // O LIKE com % procura o texto em qualquer parte do nome.
+        // O "? = ''" deixa o filtro de lado quando ele não foi escolhido.
+        String sql = "SELECT id_estabelecimento, nome, categoria, bairro, "
+                + "endereco, telefone, horario_funcionamento, descricao "
+                + "FROM estabelecimento "
+                + "WHERE LOWER(nome) LIKE LOWER(?) "
+                + "AND (? = '' OR LOWER(TRIM(bairro)) = LOWER(TRIM(?))) "
+                + "AND (? = '' OR categoria = ?) "
+                + "ORDER BY nome";
+
+        try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+
+            stmt.setString(1, "%" + nome.trim() + "%");
+            stmt.setString(2, bairro);
+            stmt.setString(3, bairro);
+            stmt.setString(4, categoria);
+            stmt.setString(5, categoria);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+
+                // Cada linha do resultado vira um objeto Estabelecimento
+                while (rs.next()) {
+
+                    Estabelecimento estabelecimento = new Estabelecimento();
+
+                    estabelecimento.setIdEstabelecimento(
+                            rs.getInt("id_estabelecimento"));
+                    estabelecimento.setNome(rs.getString("nome"));
+                    estabelecimento.setCategoria(rs.getString("categoria"));
+                    estabelecimento.setBairro(rs.getString("bairro"));
+                    estabelecimento.setEndereco(rs.getString("endereco"));
+                    estabelecimento.setTelefone(rs.getString("telefone"));
+                    estabelecimento.setHorarioFuncionamento(
+                            rs.getString("horario_funcionamento"));
+                    estabelecimento.setDescricao(rs.getString("descricao"));
+
+                    lista.add(estabelecimento);
+                }
+            }
+        }
+
+        return lista;
     }
 }

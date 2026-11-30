@@ -44,10 +44,22 @@ public class TelaCadastroEstabelecimento extends javax.swing.JFrame {
     public TelaCadastroEstabelecimento() {
         initComponents();
         scrPrincipal.getVerticalScrollBar().setUnitIncrement(16); // rolagem padrão (1 px) é lenta demais
-    }
 
-    private final br.com.velarescare.model.Controller.SugestaoController controller
-            = new br.com.velarescare.model.Controller.SugestaoController();
+        // Preenche os combos de hora de 30 em 30 minutos (00:00 até 23:30)
+        cmbHoraInicio.addItem("Selecione");
+        cmbHoraFim.addItem("Selecione");
+
+        for (int hora = 0; hora < 24; hora++) {
+
+            // String.format("%02d", 8) vira "08" (sempre com dois dígitos)
+            String horaTexto = String.format("%02d", hora);
+
+            cmbHoraInicio.addItem(horaTexto + ":00");
+            cmbHoraInicio.addItem(horaTexto + ":30");
+            cmbHoraFim.addItem(horaTexto + ":00");
+            cmbHoraFim.addItem(horaTexto + ":30");
+        }
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -73,7 +85,15 @@ public class TelaCadastroEstabelecimento extends javax.swing.JFrame {
         lblTelefone = new javax.swing.JLabel();
         txtTelefone = new javax.swing.JTextField();
         lblHorarioFuncionamento = new javax.swing.JLabel();
-        txtHorarioFuncionamento = new javax.swing.JTextField();
+        pnlHorarioFuncionamento = new javax.swing.JPanel();
+        lblDe = new javax.swing.JLabel();
+        lblAte = new javax.swing.JLabel();
+        cmbDiaInicio = new javax.swing.JComboBox<>();
+        cmbDiaFim = new javax.swing.JComboBox<>();
+        lblDas = new javax.swing.JLabel();
+        lblAs = new javax.swing.JLabel();
+        cmbHoraInicio = new javax.swing.JComboBox<>();
+        cmbHoraFim = new javax.swing.JComboBox<>();
         lblDescricaoServico = new javax.swing.JLabel();
         scrDescricaoServico = new javax.swing.JScrollPane();
         txtDescricaoServico = new javax.swing.JTextArea();
@@ -96,15 +116,15 @@ public class TelaCadastroEstabelecimento extends javax.swing.JFrame {
         setTitle("Sugestão de Estabelecimento");
 
         pnlPrincipal.setBackground(new java.awt.Color(242, 241, 247));
-        pnlPrincipal.setPreferredSize(new java.awt.Dimension(860, 1000));
+        pnlPrincipal.setPreferredSize(new java.awt.Dimension(860, 1080));
         pnlPrincipal.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 0, 0));
 
         pnlConteudo.setOpaque(false);
-        pnlConteudo.setPreferredSize(new java.awt.Dimension(840, 970));
+        pnlConteudo.setPreferredSize(new java.awt.Dimension(840, 1050));
         pnlConteudo.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 0, 20));
 
         pnlFormulario.setOpaque(false);
-        pnlFormulario.setPreferredSize(new java.awt.Dimension(620, 920));
+        pnlFormulario.setPreferredSize(new java.awt.Dimension(620, 1000));
 
         lblNomeEstabelecimento.setFont(new java.awt.Font("sansserif", 1, 13)); // NOI18N
         lblNomeEstabelecimento.setForeground(new java.awt.Color(41, 29, 57));
@@ -116,7 +136,6 @@ public class TelaCadastroEstabelecimento extends javax.swing.JFrame {
         txtNomeEstabelecimento.setForeground(new java.awt.Color(41, 29, 57));
         txtNomeEstabelecimento.setBorder(javax.swing.BorderFactory.createCompoundBorder(new javax.swing.border.LineBorder(new java.awt.Color(182, 167, 198), 1, true), javax.swing.BorderFactory.createEmptyBorder(0, 12, 0, 12)));
         txtNomeEstabelecimento.setPreferredSize(new java.awt.Dimension(275, 40));
-        txtNomeEstabelecimento.addActionListener(this::txtNomeEstabelecimentoActionPerformed);
 
         lblCategoria.setFont(new java.awt.Font("sansserif", 1, 13)); // NOI18N
         lblCategoria.setForeground(new java.awt.Color(41, 29, 57));
@@ -167,11 +186,59 @@ public class TelaCadastroEstabelecimento extends javax.swing.JFrame {
         lblHorarioFuncionamento.setText("Horário de Funcionamento");
         lblHorarioFuncionamento.setPreferredSize(new java.awt.Dimension(275, 22));
 
-        txtHorarioFuncionamento.setBackground(new java.awt.Color(252, 250, 247));
-        txtHorarioFuncionamento.setFont(new java.awt.Font("sansserif", 0, 12)); // NOI18N
-        txtHorarioFuncionamento.setForeground(new java.awt.Color(41, 29, 57));
-        txtHorarioFuncionamento.setBorder(javax.swing.BorderFactory.createCompoundBorder(new javax.swing.border.LineBorder(new java.awt.Color(182, 167, 198), 1, true), javax.swing.BorderFactory.createEmptyBorder(0, 12, 0, 12)));
-        txtHorarioFuncionamento.setPreferredSize(new java.awt.Dimension(275, 40));
+        pnlHorarioFuncionamento.setOpaque(false);
+        pnlHorarioFuncionamento.setPreferredSize(new java.awt.Dimension(275, 116));
+        pnlHorarioFuncionamento.setLayout(null);
+
+        lblDe.setFont(new java.awt.Font("sansserif", 0, 12)); // NOI18N
+        lblDe.setForeground(new java.awt.Color(101, 71, 133));
+        lblDe.setText("De");
+        pnlHorarioFuncionamento.add(lblDe);
+        lblDe.setBounds(0, 0, 130, 20);
+
+        lblAte.setFont(new java.awt.Font("sansserif", 0, 12)); // NOI18N
+        lblAte.setForeground(new java.awt.Color(101, 71, 133));
+        lblAte.setText("Até");
+        pnlHorarioFuncionamento.add(lblAte);
+        lblAte.setBounds(145, 0, 130, 20);
+
+        cmbDiaInicio.setBackground(new java.awt.Color(252, 250, 247));
+        cmbDiaInicio.setFont(new java.awt.Font("sansserif", 0, 12)); // NOI18N
+        cmbDiaInicio.setForeground(new java.awt.Color(41, 29, 57));
+        cmbDiaInicio.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Selecione", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo" }));
+        pnlHorarioFuncionamento.add(cmbDiaInicio);
+        cmbDiaInicio.setBounds(0, 22, 130, 32);
+
+        cmbDiaFim.setBackground(new java.awt.Color(252, 250, 247));
+        cmbDiaFim.setFont(new java.awt.Font("sansserif", 0, 12)); // NOI18N
+        cmbDiaFim.setForeground(new java.awt.Color(41, 29, 57));
+        cmbDiaFim.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Selecione", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo" }));
+        pnlHorarioFuncionamento.add(cmbDiaFim);
+        cmbDiaFim.setBounds(145, 22, 130, 32);
+
+        lblDas.setFont(new java.awt.Font("sansserif", 0, 12)); // NOI18N
+        lblDas.setForeground(new java.awt.Color(101, 71, 133));
+        lblDas.setText("Das");
+        pnlHorarioFuncionamento.add(lblDas);
+        lblDas.setBounds(0, 62, 130, 20);
+
+        lblAs.setFont(new java.awt.Font("sansserif", 0, 12)); // NOI18N
+        lblAs.setForeground(new java.awt.Color(101, 71, 133));
+        lblAs.setText("Às");
+        pnlHorarioFuncionamento.add(lblAs);
+        lblAs.setBounds(145, 62, 130, 20);
+
+        cmbHoraInicio.setBackground(new java.awt.Color(252, 250, 247));
+        cmbHoraInicio.setFont(new java.awt.Font("sansserif", 0, 12)); // NOI18N
+        cmbHoraInicio.setForeground(new java.awt.Color(41, 29, 57));
+        pnlHorarioFuncionamento.add(cmbHoraInicio);
+        cmbHoraInicio.setBounds(0, 84, 130, 32);
+
+        cmbHoraFim.setBackground(new java.awt.Color(252, 250, 247));
+        cmbHoraFim.setFont(new java.awt.Font("sansserif", 0, 12)); // NOI18N
+        cmbHoraFim.setForeground(new java.awt.Color(41, 29, 57));
+        pnlHorarioFuncionamento.add(cmbHoraFim);
+        cmbHoraFim.setBounds(145, 84, 130, 32);
 
         lblDescricaoServico.setFont(new java.awt.Font("sansserif", 1, 13)); // NOI18N
         lblDescricaoServico.setForeground(new java.awt.Color(41, 29, 57));
@@ -373,7 +440,7 @@ public class TelaCadastroEstabelecimento extends javax.swing.JFrame {
                                     .addComponent(lblEndereco, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(txtEndereco, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(lblHorarioFuncionamento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(txtHorarioFuncionamento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                    .addComponent(pnlHorarioFuncionamento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                             .addComponent(lblDescricaoServico, javax.swing.GroupLayout.DEFAULT_SIZE, 602, Short.MAX_VALUE)
                             .addComponent(lblNomeSolicitante, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addGroup(pnlFormularioLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
@@ -411,7 +478,7 @@ public class TelaCadastroEstabelecimento extends javax.swing.JFrame {
                 .addGap(8, 8, 8)
                 .addGroup(pnlFormularioLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(txtTelefone, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtHorarioFuncionamento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(pnlHorarioFuncionamento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(30, 30, 30)
                 .addComponent(lblDescricaoServico, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(8, 8, 8)
@@ -437,7 +504,7 @@ public class TelaCadastroEstabelecimento extends javax.swing.JFrame {
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(scrPrincipal, javax.swing.GroupLayout.DEFAULT_SIZE, 700, Short.MAX_VALUE)
+            .addComponent(scrPrincipal, javax.swing.GroupLayout.DEFAULT_SIZE, 880, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -448,10 +515,6 @@ public class TelaCadastroEstabelecimento extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
-    private void txtNomeEstabelecimentoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNomeEstabelecimentoActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtNomeEstabelecimentoActionPerformed
-
     private void btnEnviarSugestaoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEnviarSugestaoActionPerformed
 // Recuperar a categoria selecionada
         String categoria = "";
@@ -460,6 +523,38 @@ public class TelaCadastroEstabelecimento extends javax.swing.JFrame {
             categoria = cmbCategoria.getSelectedItem().toString();
         }
 
+// Criar um objeto do Controller para usar os metodos
+        SugestaoController controller = new SugestaoController();
+
+        // Verifica se os quatro campos do horário foram escolhidos
+        // (a opção 0 de cada combo é "Selecione")
+        if (cmbDiaInicio.getSelectedIndex() == 0
+                || cmbDiaFim.getSelectedIndex() == 0
+                || cmbHoraInicio.getSelectedIndex() == 0
+                || cmbHoraFim.getSelectedIndex() == 0) {
+
+            JOptionPane.showMessageDialog(this,
+                    "Selecione os dias e os horários de funcionamento!");
+            return;
+        }
+
+        String diaInicio = cmbDiaInicio.getSelectedItem().toString();
+        String diaFim = cmbDiaFim.getSelectedItem().toString();
+        String horaInicio = cmbHoraInicio.getSelectedItem().toString();
+        String horaFim = cmbHoraFim.getSelectedItem().toString();
+
+        // A abertura precisa ser antes do fechamento (iguais também não pode)
+        if (controller.horarioValido(horaInicio, horaFim) == false) {
+
+            JOptionPane.showMessageDialog(this,
+                    "O horário de abertura deve ser antes do horário de fechamento!");
+            return;
+        }
+
+        // Junta tudo em um texto só, por exemplo "seg. à sex. 08:00 - 18:00"
+        String horarioFuncionamento = controller.montarHorarioFuncionamento(
+                diaInicio, diaFim, horaInicio, horaFim);
+
 // Criar o objeto Estabelecimento com os dados da tela
         Estabelecimento estabelecimento = new Estabelecimento(
                 txtNomeEstabelecimento.getText().trim(),
@@ -467,15 +562,12 @@ public class TelaCadastroEstabelecimento extends javax.swing.JFrame {
                 txtBairro.getText(),
                 txtEndereco.getText(),
                 txtTelefone.getText(),
-                txtHorarioFuncionamento.getText(),
+                horarioFuncionamento,
                 txtDescricaoServico.getText(),
                 txtNomeSolicitante.getText()
         );
 // Transferir as fotografias selecionadas para o Model
         estabelecimento.setFotografias(fotografias);
-
-// Criar um objeto do Controller para usar os metodos
-        SugestaoController controller = new SugestaoController();
 
 // Verificar se os campos obrigatórios estão preenchidos
         if (controller.validarEstabelecimento(estabelecimento) == false) {
@@ -510,7 +602,11 @@ public class TelaCadastroEstabelecimento extends javax.swing.JFrame {
                 txtBairro.setText("");
                 txtEndereco.setText("");
                 txtTelefone.setText("");
-                txtHorarioFuncionamento.setText("");
+                // Os quatro combos do horário voltam para "Selecione"
+                cmbDiaInicio.setSelectedIndex(0);
+                cmbDiaFim.setSelectedIndex(0);
+                cmbHoraInicio.setSelectedIndex(0);
+                cmbHoraFim.setSelectedIndex(0);
                 txtDescricaoServico.setText("");
                 txtNomeSolicitante.setText("");
 
@@ -794,8 +890,16 @@ public class TelaCadastroEstabelecimento extends javax.swing.JFrame {
     private javax.swing.JButton btnLimparFotos;
     private br.com.velarescare.view.componentes.BotaoArredondado btnSelecionarPrincipal;
     private javax.swing.JComboBox<String> cmbCategoria;
+    private javax.swing.JComboBox<String> cmbDiaFim;
+    private javax.swing.JComboBox<String> cmbDiaInicio;
+    private javax.swing.JComboBox<String> cmbHoraFim;
+    private javax.swing.JComboBox<String> cmbHoraInicio;
+    private javax.swing.JLabel lblAs;
+    private javax.swing.JLabel lblAte;
     private javax.swing.JLabel lblBairro;
     private javax.swing.JLabel lblCategoria;
+    private javax.swing.JLabel lblDas;
+    private javax.swing.JLabel lblDe;
     private javax.swing.JLabel lblDescricaoServico;
     private javax.swing.JLabel lblEndereco;
     private br.com.velarescare.view.componentes.Foto lblFoto2;
@@ -812,13 +916,13 @@ public class TelaCadastroEstabelecimento extends javax.swing.JFrame {
     private javax.swing.JPanel pnlConteudo;
     private javax.swing.JPanel pnlFormulario;
     private javax.swing.JPanel pnlFotografias;
+    private javax.swing.JPanel pnlHorarioFuncionamento;
     private javax.swing.JPanel pnlPrincipal;
     private javax.swing.JScrollPane scrDescricaoServico;
     private javax.swing.JScrollPane scrPrincipal;
     private javax.swing.JTextField txtBairro;
     private javax.swing.JTextArea txtDescricaoServico;
     private javax.swing.JTextField txtEndereco;
-    private javax.swing.JTextField txtHorarioFuncionamento;
     private javax.swing.JTextField txtNomeEstabelecimento;
     private javax.swing.JTextField txtNomeSolicitante;
     private javax.swing.JTextField txtTelefone;

@@ -1,0 +1,505 @@
+VELARISPETCARE - RELATORIO DE IMPLEMENTACAO
+Branch: feature/mvc-telas-velaris
+Worktree: /home/arthur/NetBeansProjects/VelarisPetCare_mvc (projeto Maven em VelarisCare/)
+Data: 26/11/2026
+
+======================================================================
+1. ESTADO INICIAL ENCONTRADO
+======================================================================
+- Branch feature/mvc-telas-velaris no commit c374421, igual a origin/feature/mvc-telas-velaris.
+- Muitas alteracoes locais ainda nao commitadas:
+  * 9 exclusoes ja preparadas no stage (Profissional*, Servico*, BanhoTosa,
+    CategoriaServico, ClinicaVeterinaria, Hospedagem) - mantidas como estavam.
+  * Arquivos novos sem commit: AgendamentoController, ClienteController,
+    DescricaoController, AgendamentoRepository, SessaoCliente, TelaAgendamento,
+    TelaLogin, TelaCadastroCliente e os testes em persistencia/.
+  * DescricaoPetshopFrame (.java/.form) excluido (substituido por TelaDescricaoPetshop).
+- O projeto compilava (mvn compile = BUILD SUCCESS).
+- TelaAgendamento: layout pronto, construtor preenchia os dados, mas NAO havia
+  evento no botao Confirmar nem no Voltar (a tela nao agendava nada).
+- TelaDescricaoPetshop: listeners de demonstracao no construtor ("Agendamento
+  ainda nao disponivel"), botoes Agendar/Avaliar desabilitados, configuracoes
+  repetidas dentro do laco das fotos, avaliacao ficticia (Juliana, 4.9, 128).
+- Tabela avaliacao NAO existia no banco. Avaliacao.java existia sem uso.
+- Main abria direto a TelaCadastroEstabelecimento; TelaLogin nao navegava
+  para nenhuma tela depois do login e imprimia dados da sessao no console.
+- Banco velariscare: 2 estabelecimentos (ID 1 e ID 2 existem), 3 clientes,
+  1 agendamento (PENDENTE), 0 avaliacoes.
+- origin/main tinha 4 commits novos (a21b353 = Buscar Servicos do Hilston).
+
+======================================================================
+2. FUNCIONALIDADES CONCLUIDAS
+======================================================================
+- Sincronizacao com origin/main por fast-forward (sem commit, sem perder nada).
+- Tela de busca/filtros do Hilston integrada ao MVC e ao PostgreSQL.
+  "Ver Detalhes" abre a TelaDescricaoPetshop com o ID real.
+- Fluxo real: Main -> TelaLogin -> Inicio -> BuscarServicos -> Descricao ->
+  Agendamento. Nao existe mais ID fixo no fluxo.
+- TelaAgendamento completa (data DD/MM/AAAA com STRICT, horario, validacoes,
+  bloqueio de duplicidade, mensagens, fecha ao concluir, Voltar).
+- Botao Agendar Servico da descricao (verifica estabelecimento, login e
+  agendamento ativo antes de abrir a tela).
+- TelaMeusAgendamentos (JTable) com cancelar e avaliar.
+- Cancelamento somente do proprio agendamento e somente se PENDENTE/CONFIRMADO.
+- MVC de avaliacoes: tabela avaliacao, AvaliacaoRepository, AvaliacaoController,
+  TelaAvaliacao.
+- Descricao mostra media (AVG), quantidade (COUNT), estrelas, nome, comentario e
+  data reais; "Sem avaliacoes" quando nao ha; "Ver todas as avaliacoes".
+- Botao Avaliar estabelecimento (procura atendimento concluido e ainda nao avaliado).
+- Botao "CADASTRE SUA EMPRESA" do Inicio abre o cadastro de estabelecimento.
+- Scripts SQL organizados e velariscare.sql consolidado.
+- Teste de integracao automatico (persistencia/TesteIntegracao.java).
+- docs/GUIA_ESTUDO_MVC.md.
+
+======================================================================
+3. FUNCIONALIDADES PENDENTES
+======================================================================
+- Login/tela para o responsavel do estabelecimento confirmar e concluir
+  agendamentos (hoje so pelo banco, ver item 18).
+- Horarios do JComboBox sao provisorios (nao sao a agenda real do estabelecimento).
+- Ao fechar a TelaAvaliacao, a descricao aberta nao se atualiza sozinha
+  (precisa reabrir a descricao para ver a avaliacao nova).
+- Botao "Sair"/encerrar sessao nao existe na interface (a sessao acaba ao fechar o programa).
+- Combo de categorias da busca so tem "Todas as Categorias" (filtro por categoria
+  e feito pelos botoes de Filtros Rapidos, como o Hilston fez).
+
+======================================================================
+4. ARQUIVOS CRIADOS
+======================================================================
+VelarisCare/sql/cadastro_cliente.sql
+VelarisCare/sql/cadastro_agendamento.sql
+VelarisCare/sql/cadastro_avaliacao.sql
+VelarisCare/sql/velariscare.sql
+VelarisCare/src/main/java/br/com/velarescare/model/Controller/AvaliacaoController.java
+VelarisCare/src/main/java/br/com/velarescare/model/Repository/AvaliacaoRepository.java
+VelarisCare/src/main/java/br/com/velarescare/view/agendamento/TelaMeusAgendamentos.java
+VelarisCare/src/main/java/br/com/velarescare/view/agendamento/TelaMeusAgendamentos.form
+VelarisCare/src/main/java/br/com/velarescare/view/avaliacao/TelaAvaliacao.java
+VelarisCare/src/main/java/br/com/velarescare/view/avaliacao/TelaAvaliacao.form
+VelarisCare/src/main/java/persistencia/TesteIntegracao.java
+docs/GUIA_ESTUDO_MVC.md
+docs/RELATORIO_IMPLEMENTACAO.txt
+
+Movidos (arquivos do Hilston, conteudo preservado e adaptado):
+model/BS/View/BuscarServicos.java/.form -> view/busca/BuscarServicos.java/.form
+model/BS/View/Inicio.java/.form         -> view/inicio/Inicio.java/.form
+model/BS/Controller/ServicoController   -> model/Controller/ServicoController.java
+(todos dentro de VelarisCare/src/main/java/br/com/velarescare/)
+
+======================================================================
+5. ARQUIVOS MODIFICADOS (por mim nesta etapa)
+======================================================================
+VelarisCare/sql/cadastro_estabelecimento.sql (so estabelecimento e fotos; chk_categoria volta a ser documentado)
+VelarisCare/src/main/java/br/com/velarescare/model/Main.java
+VelarisCare/src/main/java/br/com/velarescare/model/Controller/AgendamentoController.java
+VelarisCare/src/main/java/br/com/velarescare/model/Controller/ClienteController.java (so comentarios)
+VelarisCare/src/main/java/br/com/velarescare/model/Controller/ServicoController.java
+VelarisCare/src/main/java/br/com/velarescare/model/Controller/SugestaoController.java
+VelarisCare/src/main/java/br/com/velarescare/model/Repository/AgendamentoRepository.java
+VelarisCare/src/main/java/br/com/velarescare/model/Repository/EstabelecimentoRepository.java
+VelarisCare/src/main/java/br/com/velarescare/view/agendamento/TelaAgendamento.java + .form
+VelarisCare/src/main/java/br/com/velarescare/view/busca/BuscarServicos.java (.form sem alteracao)
+VelarisCare/src/main/java/br/com/velarescare/view/inicio/Inicio.java + .form
+VelarisCare/src/main/java/br/com/velarescare/view/cliente/TelaLogin.java + .form
+VelarisCare/src/main/java/br/com/velarescare/view/cliente/TelaCadastroCliente.java + .form
+VelarisCare/src/main/java/br/com/velarescare/view/descricaopetshop/TelaDescricaoPetshop.java + .form
+VelarisCare/src/main/java/br/com/velarescare/view/sugestao/TelaCadastroEstabelecimento.java + .form
+
+Alteracoes nos .form (todas pequenas e iguais ao que o NetBeans gera):
+- TelaAgendamento: eventos btnConfirmar(actionPerformed) e lblVoltar(mouseClicked).
+- TelaDescricaoPetshop: eventos btnAgendarServico, btnAvaliarEstabelecimento,
+  lblVerTodas; cursor de mao no lblVerTodas; largura de lblNomeAvaliador
+  (70 -> 300) e lblComentario (365 -> 590) para nomes e comentarios reais caberem.
+- Inicio: evento no jButton2 (CADASTRE SUA EMPRESA) e novo botao btnMeusAgendamentos.
+- TelaLogin / TelaCadastroCliente: removidos eventos mouseClicked vazios.
+- TelaCadastroEstabelecimento: removido evento actionPerformed vazio do txtNomeEstabelecimento.
+Em todos, o initComponents() foi ajustado so na linha correspondente, no
+mesmo formato do NetBeans. Os XML dos .form foram validados (xmllint).
+
+======================================================================
+6. ARQUIVOS REMOVIDOS
+======================================================================
+VelarisCare/src/main/java/br/com/velarescare/model/BS/Model/Servicos.java
+VelarisCare/src/main/java/br/com/velarescare/model/BS/Model/BanhoTosa.java
+VelarisCare/src/main/java/br/com/velarescare/model/BS/Model/TesteServico.java
+VelarisCare/src/main/java/br/com/velarescare/model/BS/Persistencia/ServicoDAO.java
+VelarisCare/src/main/java/br/com/velarescare/model/BS/Persistencia/TestePersistencia.java
+Motivo: liam/gravavam um arquivo CSV (dados/servicos.csv) com os mesmos campos
+da tabela estabelecimento. Com a busca no PostgreSQL, ficaram sem nenhuma
+referencia (conferido com grep). Continuam no historico do Git (commit a21b353)
+e podem ser recuperados com:
+  git checkout a21b353 -- <caminho>
+As exclusoes que ja estavam no stage antes (Profissional*, Servico*, etc.) foram
+mantidas exatamente como estavam.
+
+======================================================================
+7. TRECHOS SIMPLIFICADOS
+======================================================================
+- TelaDescricaoPetshop: removidos o listener com lambda de demonstracao, o
+  MouseAdapter de demonstracao e o metodo aviso(). Os eventos agora estao nos
+  ActionPerformed/MouseClicked do NetBeans (1 listener por botao, conferido).
+- TelaDescricaoPetshop: configuracoes que estavam DENTRO do laco das fotos
+  (rodavam 4 vezes) sairam do laco; setTitle duplicado removido.
+- TelaDescricaoPetshop: o escape de HTML virou o metodo escaparHtml(), usado
+  na descricao e nos comentarios.
+- TelaLogin: removidos os System.out.println de depuracao da sessao.
+- TelaLogin / TelaCadastroCliente / TelaCadastroEstabelecimento: removidos
+  eventos vazios (TODO) que nao faziam nada.
+- TelaCadastroEstabelecimento: removido o atributo controller duplicado (o
+  evento ja cria o seu proprio SugestaoController).
+- ServicoController: deixou de percorrer a lista inteira do CSV para buscar
+  por ID; a busca virou um SELECT so.
+- AgendamentoController: a comparacao de data/hora virou o metodo
+  dataHorarioNoFuturo(), usado pela tela (mensagem) e pelo Controller (seguranca).
+- ClienteController: "!email.matches(...)" virou "... == false", no padrao do projeto.
+
+======================================================================
+8. MOTIVOS DAS SIMPLIFICACOES
+======================================================================
+- Codigo de demonstracao rodava junto com o codigo real (dois comportamentos no
+  mesmo botao) e mostrava mensagens erradas.
+- Eventos vazios e prints confundem quem esta estudando o codigo.
+- Duas fontes de dados (CSV e PostgreSQL) com os mesmos campos geravam IDs
+  diferentes, e o "Ver Detalhes" nao conseguiria abrir o estabelecimento certo.
+- Padronizar com if/else e "== false" deixa a leitura igual em todo o projeto.
+
+======================================================================
+9. PROTECOES DE SEGURANCA PRESERVADAS
+======================================================================
+- PBKDF2WithHmacSHA256, 600000 iteracoes, salt aleatorio de 16 bytes,
+  comparacao com MessageDigest.isEqual, limpeza da senha (Arrays.fill /
+  clearPassword). Nada foi trocado; so ganhou comentarios.
+- PreparedStatement em todos os SQL que recebem dados do usuario.
+- Validacoes de campos, de login e de sessao.
+- ID do cliente sempre vindo da SessaoCliente (listar, agendar, cancelar, avaliar).
+- Verificacao de propriedade no proprio SQL (UPDATE ... WHERE id_cliente = ?)
+  e, na avaliacao, consulta do estado real do agendamento no banco.
+- UNIQUE de nome, e-mail, agendamento ativo e avaliacao; CHECK de status e nota.
+- Transacao (commit/rollback) do cadastro de estabelecimento + fotos. Agora o
+  autoCommit tambem volta para true no finally.
+- Escape de HTML nos textos vindos do banco exibidos em JLabel.
+- Credenciais do banco NAO aparecem neste relatorio nem no guia.
+
+======================================================================
+10. ALTERACOES NO POSTGRESQL (banco velariscare)
+======================================================================
+- CRIADA a tabela avaliacao (script sql/cadastro_avaliacao.sql), depois de
+  confirmar que ela nao existia. Estrutura igual a planejada:
+  id_avaliacao SERIAL PK, id_agendamento INT NOT NULL UNIQUE FK,
+  nota INT NOT NULL CHECK 1..5, comentario TEXT, data_avaliacao DATE DEFAULT CURRENT_DATE.
+- Nenhuma outra tabela, indice ou restricao foi alterada ou removida.
+- Nenhum registro existente foi alterado ou apagado. Contagem antes e depois
+  dos testes: estabelecimento 2, fotografia 1, cliente 3, agendamento 1, avaliacao 0.
+- Observacao honesta: para validar o velariscare.sql em um banco NOVO, criei
+  um banco temporario separado (velaris_validacao_tmp), rodei o script nele e
+  depois apaguei esse banco temporario. O banco velariscare nao foi tocado
+  nesse teste.
+- O chk_categoria existe no banco real; ele estava fora do script local e
+  voltou a ser documentado em cadastro_estabelecimento.sql e velariscare.sql.
+
+Ordem de execucao em um banco NOVO:
+  1. sql/cadastro_estabelecimento.sql
+  2. sql/cadastro_cliente.sql
+  3. sql/cadastro_agendamento.sql
+  4. sql/cadastro_avaliacao.sql
+  (ou somente sql/velariscare.sql, que junta os quatro)
+Em um banco que ja tem as tabelas, NAO rode os scripts completos de novo.
+Para o banco atual so faltava o cadastro_avaliacao.sql (ja executado).
+
+======================================================================
+11. TESTES EXECUTADOS
+======================================================================
+a) mvn clean compile / mvn test / mvn clean package  (Maven 3.9.15 do NetBeans, JDK 27)
+b) persistencia.TesteIntegracao (PostgreSQL real, dados ficticios TESTE_AUTO_*)
+c) Teste das telas sem abrir janelas (fora do projeto, na pasta temporaria):
+   cria cada JFrame, confere componentes e gera imagens das telas.
+d) Testes antigos: TesteConexao e TesteDescricao.
+
+======================================================================
+12. RESULTADOS INDIVIDUAIS
+======================================================================
+Maven: clean compile = BUILD SUCCESS; test = BUILD SUCCESS ("No tests to run",
+o projeto nao tem JUnit); clean package = BUILD SUCCESS (VelarisCare-1.0-SNAPSHOT.jar).
+Aviso do compilador (ja existia): "location of system modules is not set in
+conjunction with -source 26".
+
+TesteIntegracao: 78 passaram, 0 falharam.
+ Estabelecimentos: cadastro valido; sem fotos (4 posicoes nulas); campos vazios;
+   categoria "Selecione"; nome duplicado; duplicado com maiusculas/espacos;
+   1 foto; 4 fotos recuperadas byte a byte; foto ligada ao estabelecimento certo;
+   ROLLBACK com falha simulada na gravacao das fotos; autoCommit restaurado;
+   busca por nome, filtro por categoria+bairro, filtro sem resultado.
+ Clientes: cadastro valido; nome vazio; e-mail invalido; e-mail duplicado;
+   duplicado com maiusculas/espacos; senhas diferentes; senha curta;
+   senha salva como salt:hash (16 + 32 bytes, sem texto puro).
+ Login: correto; senha errada; e-mail inexistente; campos vazios;
+   e-mail maiusculo; e-mail com espacos.
+ Sessao: login invalido nao cria sessao; iniciar; ID e nome; encerrar;
+   depois de sair nao agenda e nao lista.
+ Agendamentos: sem login; valido; comeca PENDENTE; persistencia de data/hora/
+   cliente; estabelecimento ID 0; estabelecimento inexistente; outro cliente;
+   31/02/2027 recusada; 29/02/2028 aceita; data passada; horario passado hoje;
+   horario nao selecionado; duplicado PENDENTE; duplicado CONFIRMADO; indice
+   do banco direto (23505); novo apos CONCLUIDO; cancelamento; novo apos
+   CANCELADO; outro estabelecimento; cancelar ja cancelado; cancelar nao
+   reativa CONCLUIDO; cliente B no mesmo estabelecimento; cancelar de outro
+   cliente bloqueado; lista so do cliente logado; INNER JOIN com o nome.
+ Avaliacoes: estabelecimento sem avaliacoes (0 e 0); sem login; nota 0; nota 6;
+   PENDENTE; CONFIRMADO; CANCELADO; de outro cliente; botao Avaliar acha o
+   concluido; avaliacao valida; segunda avaliacao; UNIQUE direto no banco;
+   CHECK de nota direto no banco; nada mais para avaliar; comentario em branco
+   vira NULL; quantidade 2; media 4.5; comentario real e nome de quem avaliou.
+
+Teste das telas: 21 passaram, 0 falharam.
+ TelaLogin abre; Inicio tem os 3 botoes; busca lista os estabelecimentos do
+ banco, comeca em "Todos os bairros", tabela nao editavel, fecha com DISPOSE;
+ descricao mostra o nome do banco, "Sem avaliacoes", sem dados ficticios,
+ botao Agendar habilitado e com 1 listener so; agendamento preenche e bloqueia
+ o nome do cliente, mascara __/__/____ ativa, mostra o estabelecimento;
+ Meus Agendamentos mostra so o agendamento do cliente 2 e nao e editavel;
+ TelaAvaliacao, TelaCadastroEstabelecimento e TelaCadastroCliente abrem.
+ Tambem conferi (com 1 avaliacao temporaria, depois apagada) que o cartao
+ mostra nome, estrelas, data e comentario reais, com o HTML escapado.
+
+TesteConexao: "Conexao realizada com sucesso!"
+TesteDescricao (ID 99999): "Estabelecimento nao encontrado!" (esperado).
+
+======================================================================
+13. ERROS ENCONTRADOS E CORRIGIDOS
+======================================================================
+- Pacotes do Hilston (package Controller/Model/View) nao batiam com a pasta
+  model/BS/...: o NetBeans acusa erro de pacote. Corrigido ao mover.
+- BuscarServicos usava convertColumnIndexToModel para LINHA (bug):
+  trocado por convertRowIndexToModel.
+- BuscarServicos usava showInternalMessageDialog em um JFrame (lanca erro):
+  trocado por showMessageDialog.
+- BuscarServicos fechava o programa inteiro (EXIT_ON_CLOSE) ao fechar a busca:
+  agora fecha so a janela.
+- Filtro "Clinica Veterinaria" sem acento nunca encontrava nada no banco
+  ("Clinica Veterinaria" com acento no chk_categoria): corrigido.
+- Combo de bairros nao tinha "Todos os bairros", entao nenhum estabelecimento
+  de outro bairro aparecia: adicionado no construtor (sem mexer no .form).
+- Mensagem "Nenhum servico encontrado para" sem espacos entre as palavras.
+- Tabela da busca comecava com 4 linhas vazias (clicar nelas daria erro):
+  agora a tabela ja abre com os dados do banco.
+- TelaDescricaoPetshop: botoes Agendar/Avaliar ficavam desabilitados.
+- Estabelecimento inexistente no agendamento gerava erro de FK sem tratamento:
+  agora o Controller devolve 0 (dados invalidos).
+- "1 avaliacoes" no plural: corrigido para "1 avaliacao".
+
+======================================================================
+14. TESTES QUE NAO PUDERAM SER EXECUTADOS AUTOMATICAMENTE
+======================================================================
+- Cliques reais nas telas e as mensagens JOptionPane (precisam de alguem clicando).
+- Navegacao real entre as janelas com o mouse.
+- Abrir os .form no Designer do NetBeans (conferi o XML, mas nao abri o NetBeans).
+- Selecao de fotos pelo JFileChooser.
+- Testes com JUnit: o projeto nao tem JUnit e nao adicionei dependencia.
+Por isso, NAO considero esses itens aprovados. Use o checklist abaixo.
+
+======================================================================
+15. CHECKLIST DE TESTES MANUAIS (NetBeans -> Run em Main.java)
+======================================================================
+[ ] 0. Abra cada .form no NetBeans (Design) e confira que abre sem erro:
+       TelaAgendamento, TelaMeusAgendamentos, TelaAvaliacao, TelaDescricaoPetshop,
+       Inicio, BuscarServicos, TelaLogin, TelaCadastroCliente, TelaCadastroEstabelecimento.
+[ ] 1. Main abre a TelaLogin.
+[ ] 2. Clique "Cadastre-se", crie uma conta, volte pelo "Entrar".
+[ ] 3. Login com senha errada -> "E-mail ou senha incorretos!" e continua no login.
+[ ] 4. Login com e-mail em MAIUSCULAS e com espacos -> entra.
+[ ] 5. Depois do login abre a tela Inicio e a de login fecha.
+[ ] 6. BUSCAR SERVICOS -> tabela ja vem cheia; "Todos os bairros" selecionado.
+[ ] 7. Digite parte do nome e aperte Enter -> filtra.
+[ ] 8. Clique em "Banho e Tosa" e "Clinica Veterinaria" -> filtra pela categoria.
+[ ] 9. Clique "Ver Detalhes" sem selecionar -> pede para selecionar.
+[ ] 10. Selecione e clique "Ver Detalhes" -> abre a descricao certa, com as fotos.
+[ ] 11. Sem avaliacoes: aparece "Sem avaliacoes", estrelas vazias, sem cartao da Juliana.
+[ ] 12. "Agendar Servico" -> abre a TelaAgendamento com seu nome (nao editavel),
+        nome, categoria, endereco e foto principal do estabelecimento.
+[ ] 13. Confirmar sem data -> "Digite a data completa".
+[ ] 14. Data 31/02/2027 -> "Essa data nao existe!".
+[ ] 15. Data de ontem -> "Escolha uma data e um horario que ainda nao passaram!".
+[ ] 16. Hoje com horario que ja passou -> mesma mensagem.
+[ ] 17. Sem horario -> "Selecione um horario!".
+[ ] 18. Data/horario validos -> "Agendamento realizado!" e a janela fecha.
+[ ] 19. Clique "Agendar Servico" de novo -> "Voce ja tem um agendamento ativo".
+[ ] 20. "Voltar" da TelaAgendamento fecha so ela.
+[ ] 21. Inicio -> MEUS AGENDAMENTOS -> aparece o agendamento PENDENTE.
+[ ] 22. Cancelar sem selecionar -> pede para selecionar.
+[ ] 23. Cancelar -> pergunta, confirma, status vira CANCELADO.
+[ ] 24. Avaliar um PENDENTE/CANCELADO -> mensagem de que so pode avaliar concluido.
+[ ] 25. No banco: UPDATE agendamento SET status = 'CONCLUIDO' WHERE id_agendamento = X;
+        reabra Meus Agendamentos -> Avaliar -> nota 5 + comentario -> "Obrigado".
+[ ] 26. Avaliar o mesmo de novo -> "Este atendimento ja foi avaliado."
+[ ] 27. Reabra a descricao -> media, quantidade, estrelas, seu nome, data e comentario.
+[ ] 28. "Ver todas as avaliacoes" -> lista todas.
+[ ] 29. "Avaliar estabelecimento" sem atendimento concluido -> mensagem explicando.
+[ ] 30. Inicio -> CADASTRE SUA EMPRESA -> cadastro com 0, 1 e 4 fotos; nome
+        duplicado -> "Ja existe um estabelecimento com esse nome!".
+[ ] 31. Fechar telas secundarias nao fecha o programa; fechar o Inicio fecha.
+[ ] 32. Conferir a categoria na descricao: o texto (ex.: "Clinica Veterinaria")
+        aparece cortado na metade no painel pnlCategoriaStatus. Isso ja existia
+        no layout aprovado e nao foi alterado; se quiser, ajuste a altura no Designer.
+
+======================================================================
+16. POSSIVEIS CONFLITOS FUTUROS COM OS OUTROS INTEGRANTES
+======================================================================
+- Hilston: os arquivos dele foram MOVIDOS de model/BS/ para view/busca,
+  view/inicio e model/Controller, e ServicoDAO/Servicos/BanhoTosa foram
+  removidos. Se ele continuar editando model/BS/... na branch dele, o Git vai
+  mostrar conflito de "editado x apagado". Combine com ele antes do merge.
+- TelaDescricaoPetshop.form, TelaLogin.form, Inicio.form e
+  TelaCadastroEstabelecimento.form foram alterados: se outra pessoa mexer no
+  mesmo .form, o conflito no XML e dificil de resolver a mao. Prefira um
+  integrante por .form.
+- sql/cadastro_estabelecimento.sql foi dividido em 4 arquivos + velariscare.sql.
+- A tabela avaliacao precisa ser criada no banco de cada integrante
+  (rodar sql/cadastro_avaliacao.sql uma vez).
+- Credenciais do banco estao escritas no ConexaoDB.java (ja estavam no GitHub
+  antes desta etapa; nao alterei esse arquivo). Cada integrante com senha
+  diferente vai ter conflito nesse arquivo. Sugestao para o grupo decidir:
+  ler usuario/senha de um arquivo fora do Git.
+- O arquivo VelarisCare/src/main/java/br/com/velarescare/view/sugestao/
+  .LCKTelaSugestaoEstabelecimento.java~ e um lock antigo do NetBeans que esta no
+  Git. Nao mexi nele; pode ser removido depois com git rm.
+
+======================================================================
+17. COMANDOS SUGERIDOS PARA GIT (NAO EXECUTADOS)
+======================================================================
+Os commits foram separados por tema (10 commits, cada um compila sozinho).
+Rodar a partir de /home/arthur/NetBeansProjects/VelarisPetCare_mvc
+
+git add \
+  VelarisCare/sql/cadastro_estabelecimento.sql \
+  VelarisCare/src/main/java/br/com/velarescare/model/BS/Controller/ServicoController.java \
+  VelarisCare/src/main/java/br/com/velarescare/model/BS/Model/BanhoTosa.java \
+  VelarisCare/src/main/java/br/com/velarescare/model/BS/Model/Servicos.java \
+  VelarisCare/src/main/java/br/com/velarescare/model/BS/Model/TesteServico.java \
+  VelarisCare/src/main/java/br/com/velarescare/model/BS/Persistencia/ServicoDAO.java \
+  VelarisCare/src/main/java/br/com/velarescare/model/BS/Persistencia/TestePersistencia.java \
+  VelarisCare/src/main/java/br/com/velarescare/model/BS/View/BuscarServicos.form \
+  VelarisCare/src/main/java/br/com/velarescare/model/BS/View/BuscarServicos.java \
+  VelarisCare/src/main/java/br/com/velarescare/model/BS/View/Inicio.form \
+  VelarisCare/src/main/java/br/com/velarescare/model/BS/View/Inicio.java \
+  VelarisCare/src/main/java/br/com/velarescare/model/Controller/SugestaoController.java \
+  VelarisCare/src/main/java/br/com/velarescare/model/Main.java \
+  VelarisCare/src/main/java/br/com/velarescare/model/Model/Agendamento.java \
+  VelarisCare/src/main/java/br/com/velarescare/model/Model/Avaliacao.java \
+  VelarisCare/src/main/java/br/com/velarescare/model/Model/Cliente.java \
+  VelarisCare/src/main/java/br/com/velarescare/model/Repository/ClienteRepository.java \
+  VelarisCare/src/main/java/br/com/velarescare/model/Repository/EstabelecimentoRepository.java \
+  VelarisCare/src/main/java/br/com/velarescare/view/descricaopetshop/DescricaoPetshopFrame.form \
+  VelarisCare/src/main/java/br/com/velarescare/view/descricaopetshop/DescricaoPetshopFrame.java \
+  VelarisCare/src/main/java/br/com/velarescare/view/descricaopetshop/TelaDescricaoPetshop.form \
+  VelarisCare/src/main/java/br/com/velarescare/view/descricaopetshop/TelaDescricaoPetshop.java \
+  VelarisCare/src/main/java/br/com/velarescare/view/sugestao/TelaCadastroEstabelecimento.form \
+  VelarisCare/src/main/java/br/com/velarescare/view/sugestao/TelaCadastroEstabelecimento.java \
+  VelarisCare/sql/cadastro_agendamento.sql \
+  VelarisCare/sql/cadastro_avaliacao.sql \
+  VelarisCare/sql/cadastro_cliente.sql \
+  VelarisCare/sql/velariscare.sql \
+  VelarisCare/src/main/java/br/com/velarescare/model/Controller/AgendamentoController.java \
+  VelarisCare/src/main/java/br/com/velarescare/model/Controller/AvaliacaoController.java \
+  VelarisCare/src/main/java/br/com/velarescare/model/Controller/ClienteController.java \
+  VelarisCare/src/main/java/br/com/velarescare/model/Controller/DescricaoController.java \
+  VelarisCare/src/main/java/br/com/velarescare/model/Controller/ServicoController.java \
+  VelarisCare/src/main/java/br/com/velarescare/model/Repository/AgendamentoRepository.java \
+  VelarisCare/src/main/java/br/com/velarescare/model/Repository/AvaliacaoRepository.java \
+  VelarisCare/src/main/java/br/com/velarescare/model/Sessao/SessaoCliente.java \
+  VelarisCare/src/main/java/br/com/velarescare/view/agendamento/TelaAgendamento.form \
+  VelarisCare/src/main/java/br/com/velarescare/view/agendamento/TelaAgendamento.java \
+  VelarisCare/src/main/java/br/com/velarescare/view/agendamento/TelaMeusAgendamentos.form \
+  VelarisCare/src/main/java/br/com/velarescare/view/agendamento/TelaMeusAgendamentos.java \
+  VelarisCare/src/main/java/br/com/velarescare/view/avaliacao/TelaAvaliacao.form \
+  VelarisCare/src/main/java/br/com/velarescare/view/avaliacao/TelaAvaliacao.java \
+  VelarisCare/src/main/java/br/com/velarescare/view/busca/BuscarServicos.form \
+  VelarisCare/src/main/java/br/com/velarescare/view/busca/BuscarServicos.java \
+  VelarisCare/src/main/java/br/com/velarescare/view/cliente/TelaCadastroCliente.form \
+  VelarisCare/src/main/java/br/com/velarescare/view/cliente/TelaCadastroCliente.java \
+  VelarisCare/src/main/java/br/com/velarescare/view/cliente/TelaLogin.form \
+  VelarisCare/src/main/java/br/com/velarescare/view/cliente/TelaLogin.java \
+  VelarisCare/src/main/java/br/com/velarescare/view/inicio/Inicio.form \
+  VelarisCare/src/main/java/br/com/velarescare/view/inicio/Inicio.java \
+  VelarisCare/src/main/java/persistencia/TesteAgendamento.java \
+  VelarisCare/src/main/java/persistencia/TesteCliente.java \
+  VelarisCare/src/main/java/persistencia/TesteConexao.java \
+  VelarisCare/src/main/java/persistencia/TesteDescricao.java \
+  VelarisCare/src/main/java/persistencia/TesteIntegracao.java \
+  docs/GUIA_ESTUDO_MVC.md \
+  docs/RELATORIO_IMPLEMENTACAO.txt \
+  docs/RELATORIO_IMPLEMENTACAO.txt
+
+(As exclusoes que ja estavam no stage nao precisam entrar no git add.)
+
+git commit -m "feat: integra busca de servicos, agendamentos e avaliacoes ao MVC" -m "Sincroniza com a main (busca do Hilston), move a tela de busca para a estrutura MVC usando o PostgreSQL, finaliza a TelaAgendamento, cria Meus Agendamentos, o MVC de avaliacoes e o teste de integracao. Inclui guia de estudo e relatorio."
+
+git push -u origin feature/mvc-telas-velaris
+
+Pull Request (destino: develop):
+Titulo: Integra busca de servicos, agendamentos e avaliacoes ao MVC
+Descricao:
+  - Busca de servicos do Hilston integrada ao MVC e ao PostgreSQL;
+    "Ver Detalhes" abre a descricao do estabelecimento.
+  - Fluxo Login -> Inicio -> Busca -> Descricao -> Agendamento.
+  - TelaAgendamento com validacao de data (STRICT) e bloqueio de duplicidade.
+  - Meus Agendamentos (cancelar e avaliar) e MVC de avaliacoes com media real.
+  - Novo script sql/cadastro_avaliacao.sql (rodar uma vez no banco local).
+  - TesteIntegracao: 78/78 verificacoes no PostgreSQL de desenvolvimento.
+  - Testes manuais de interface: ver docs/RELATORIO_IMPLEMENTACAO.txt, item 15.
+
+======================================================================
+18. LIMITACOES E PONTOS QUE PRECISAM DE DECISAO
+======================================================================
+- Quem confirma/conclui agendamentos? Precisa de login do estabelecimento.
+  Ate la, use no banco de desenvolvimento:
+    UPDATE agendamento SET status = 'CONFIRMADO' WHERE id_agendamento = X;
+    UPDATE agendamento SET status = 'CONCLUIDO'  WHERE id_agendamento = X;
+- Horarios disponiveis reais por estabelecimento (hoje sao fixos no combo).
+- Credenciais do banco no codigo (ver item 16).
+- Se o grupo quiser JUnit, precisa aprovar a nova dependencia no pom.xml.
+- A sessao e um atributo static simples: so vale enquanto o programa esta aberto
+  e para um cliente por vez (suficiente para um sistema desktop).
+- pom.xml usa Java 26 (source/target); compilado aqui com JDK 27 sem problemas.
+
+======================================================================
+19. REVISAO FINAL ANTES DO PUSH (27/11/2026)
+======================================================================
+- Categoria cortada na descricao: o pnlCategoriaStatus ja tinha 22 px, mas um
+  espaco automatico do GroupLayout empurrava o lblCategoria 12 px para baixo.
+  O espaco virou 0 (no .form e no initComponents). O layout nao mudou.
+- "1 avaliacao" / "2 avaliacoes": conferido em teste (5,0 (1 avaliacao) e
+  4,5 (2 avaliacoes)).
+- Meus Agendamentos: linhas de 28 px, cabecalho em negrito, colunas fixas e
+  Data/Horario/Status centralizados (codigo no construtor, sem mexer no .form).
+- Descricao atualiza media, estrelas e comentario quando a TelaAvaliacao fecha.
+- Inicio ganhou o botao SAIR: encerra a SessaoCliente, fecha todas as janelas
+  abertas e volta ao login.
+- Credenciais: ConexaoDB le url/usuario/senha do VelarisCare/db.properties
+  (no .gitignore). O modelo sem senha e o db.properties.exemplo.
+  ATENCAO: a senha antiga continua no historico do GitHub (commit c374421).
+  O recomendado e trocar a senha do PostgreSQL de desenvolvimento.
+- Arquivos de teste: so contas ficticias de teste (senhas de teste e e-mails
+  falsos). TesteCliente cria a conta teste@email.com e nao apaga (ja existia).
+- Conferencia .java/.form: os 9 formularios batem (componentes, variaveis,
+  eventos e listeners).
+- Testes refeitos: mvn clean compile/test/package OK; TesteIntegracao 78/78;
+  telas 21/21; revisao 8/8 (categoria, singular/plural, atualizacao apos
+  avaliacao, JTable, botao Sair). Banco igual ao estado anterior.
+- Manual: clicar em SAIR e conferir que as janelas fecham; avaliar pela
+  descricao e ver a media mudar; abrir os .form no Designer.
+
+======================================================================
+20. TELA INICIO E HORARIO DE FUNCIONAMENTO (27/11/2026)
+======================================================================
+- Inicio (tela do Hilston): so a aparencia mudou. Titulo VelarisPetCare,
+  boas-vindas com o nome do cliente, 3 BotaoArredondado empilhados e Sair
+  discreto (sem fundo). Os nomes das variaveis e os 4 eventos foram mantidos.
+- TelaCadastroEstabelecimento: txtHorarioFuncionamento virou o painel
+  pnlHorarioFuncionamento com cmbDiaInicio, cmbDiaFim, cmbHoraInicio e
+  cmbHoraFim. As horas (00:00 a 23:30) sao preenchidas por um for no construtor.
+- SugestaoController ganhou abreviarDia, horarioValido e
+  montarHorarioFuncionamento. O texto salvo segue o formato
+  "seg. a sex. 08:00 - 18:00" (com acento no "a"). O banco nao mudou.
+- Testes: mvn clean compile/test/package OK; TesteIntegracao 88/88;
+  testes de tela 21/21, 8/8 e 19/19 (cliques simulados nos botoes, Sair,
+  cadastro pela tela, mensagens, limpeza dos combos, horario na descricao).

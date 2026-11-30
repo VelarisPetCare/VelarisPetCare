@@ -1,29 +1,19 @@
 package br.com.velarescare.model;
 
-
-import br.com.velarescare.model.Controller.ProfissionalController;
-import br.com.velarescare.model.Model.Profissional;
-import br.com.velarescare.model.Repository.ProfissionalRepository;
-import br.com.velarescare.model.Servico.ProfissionalService;
+import br.com.velarescare.view.cliente.TelaLogin;
 
 public class Main {
-    public static void main() {
 
-        ProfissionalRepository profissionalRepository = new ProfissionalRepository();
+    public static void main(String[] args) {
 
-        ProfissionalController profissionalController = new ProfissionalController(new ProfissionalService(profissionalRepository));
+        // O sistema começa pelo login. Depois do login vem a tela de Início,
+        // de onde o cliente vai para a busca, os agendamentos ou o cadastro.
+        // Tudo roda no mesmo programa, então a SessaoCliente é compartilhada.
+        java.awt.EventQueue.invokeLater(() -> {
 
-        Profissional profissional1 = new Profissional(
-                1,
-                "Hilston Bezerra",
-                "Hilston022@gmail.com",
-                "62-99137-2926",
-                "Imperatriz-MA",
-                "Banho e tosa",
-                4.5,
-                true
-        );
+            TelaLogin tela = new TelaLogin();
 
-
+            tela.setVisible(true);
+        });
     }
 }

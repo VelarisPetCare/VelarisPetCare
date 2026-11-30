@@ -4,22 +4,34 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 public class Agendamento {
+
     private int id;
     private Cliente cliente;
-    private Profissional profissional;
-    private Servico servico;
+    private Estabelecimento estabelecimento;
     private LocalDate data;
     private LocalTime horario;
     private String status;
 
-    public Agendamento(int id, Cliente cliente, Profissional profissional, Servico servico, LocalDate data, LocalTime horario, String status){
+    // Construtor para recuperar agendamentos do banco
+    public Agendamento(int id, Cliente cliente,
+            Estabelecimento estabelecimento,
+            LocalDate data, LocalTime horario, String status) {
+
         this.id = id;
         this.cliente = cliente;
-        this.profissional = profissional;
-        this.servico = servico;
+        this.estabelecimento = estabelecimento;
         this.data = data;
         this.horario = horario;
-        this.status = "PENDENTE";
+        this.status = status;
+    }
+
+    // Construtor para novos agendamentos
+    public Agendamento(Cliente cliente,
+            Estabelecimento estabelecimento,
+            LocalDate data, LocalTime horario) {
+
+        this(0, cliente, estabelecimento, data,
+                horario, "PENDENTE");
     }
 
     public int getId() {
@@ -30,12 +42,12 @@ public class Agendamento {
         return cliente;
     }
 
-    public Profissional getProfissional() {
-        return profissional;
+    public Estabelecimento getEstabelecimento() {
+        return estabelecimento;
     }
 
-    public Servico getServico() {
-        return servico;
+    public LocalDate getData() {
+        return data;
     }
 
     public void setData(LocalDate data) {
@@ -46,17 +58,15 @@ public class Agendamento {
         return horario;
     }
 
+    public void setHorario(LocalTime horario) {
+        this.horario = horario;
+    }
+
     public String getStatus() {
         return status;
     }
 
     public void setStatus(String status) {
         this.status = status;
-    }
-
-    @Override
-    public String toString(){
-        return "Agendamento{id: " + id + ", Cliente: " + cliente.getNome() + ", profissional: " + profissional.getNome() + ", servico?: "
-                + servico.getNome() + ", data: " + data + ", horario: " + horario + ", status: " + status + ", " + servico.calcularValor() + "}";
     }
 }

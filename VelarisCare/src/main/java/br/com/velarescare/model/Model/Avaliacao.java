@@ -1,30 +1,41 @@
 package br.com.velarescare.model.Model;
 
+import java.time.LocalDate;
+
 public class Avaliacao {
+
     private int id;
-    private Cliente cliente;
-    private Profissional profissional;
+    private Agendamento agendamento;
     private int nota;
     private String comentario;
+    private LocalDate dataAvaliacao;
 
-    public Avaliacao(int id, Cliente cliente, Profissional profissional, int nota, String comentario){
+    // Construtor para recuperar avaliações do banco
+    public Avaliacao(int id, Agendamento agendamento,
+            int nota, String comentario,
+            LocalDate dataAvaliacao) {
+
         this.id = id;
-        this.cliente = cliente;
-        this.profissional = profissional;
+        this.agendamento = agendamento;
         this.nota = nota;
         this.comentario = comentario;
+        this.dataAvaliacao = dataAvaliacao;
+    }
+
+    // Construtor para novas avaliações
+    public Avaliacao(Agendamento agendamento,
+            int nota, String comentario) {
+
+        this(0, agendamento, nota,
+                comentario, LocalDate.now());
     }
 
     public int getId() {
         return id;
     }
 
-    public Cliente getCliente() {
-        return cliente;
-    }
-
-    public Profissional getProfissional() {
-        return profissional;
+    public Agendamento getAgendamento() {
+        return agendamento;
     }
 
     public int getNota() {
@@ -35,9 +46,7 @@ public class Avaliacao {
         return comentario;
     }
 
-    @Override
-    public String toString(){
-        return "Avaliação{id: " + id + ", Cliente: " + cliente.getNome() + ", Profissional: " + profissional.getNome() + ", Nota: "
-                + nota + ", Comentario: " + comentario + "}";
+    public LocalDate getDataAvaliacao() {
+        return dataAvaliacao;
     }
 }
