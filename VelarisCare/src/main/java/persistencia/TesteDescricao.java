@@ -1,7 +1,7 @@
 package persistencia;
 
-import br.com.velarescare.model.Controller.DescricaoController;
-import br.com.velarescare.model.Model.Estabelecimento;
+import Controller.DescricaoController;
+import Model.Estabelecimento;
 import java.sql.Connection;
 
 public class TesteDescricao {

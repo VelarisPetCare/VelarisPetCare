@@ -1,7 +1,7 @@
 package persistencia;
 
-import br.com.velarescare.model.Controller.ClienteController;
-import br.com.velarescare.model.Model.Cliente;
+import Controller.ClienteController;
+import Model.Cliente;
 import java.sql.Connection;
 import java.util.Arrays;
 
