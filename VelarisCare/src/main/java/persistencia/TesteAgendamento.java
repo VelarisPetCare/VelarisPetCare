@@ -1,13 +1,13 @@
 package persistencia;
 
-import br.com.velarescare.model.Controller.AgendamentoController;
-import br.com.velarescare.model.Controller.ClienteController;
-import br.com.velarescare.model.Controller.DescricaoController;
+import Controller.AgendamentoController;
+import Controller.ClienteController;
+import Controller.DescricaoController;
 
-import br.com.velarescare.model.Model.Agendamento;
-import br.com.velarescare.model.Model.Cliente;
-import br.com.velarescare.model.Model.Estabelecimento;
-import br.com.velarescare.model.Sessao.SessaoCliente;
+import Model.Agendamento;
+import Model.Cliente;
+import Model.Estabelecimento;
+import Model.SessaoCliente;
 
 import java.sql.Connection;
 import java.time.LocalDate;

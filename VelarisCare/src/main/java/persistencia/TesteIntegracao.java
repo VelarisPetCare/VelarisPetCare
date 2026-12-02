@@ -1,16 +1,16 @@
 package persistencia;
 
-import br.com.velarescare.model.Controller.AgendamentoController;
-import br.com.velarescare.model.Controller.AvaliacaoController;
-import br.com.velarescare.model.Controller.ClienteController;
-import br.com.velarescare.model.Controller.DescricaoController;
-import br.com.velarescare.model.Controller.ServicoController;
-import br.com.velarescare.model.Controller.SugestaoController;
-import br.com.velarescare.model.Model.Agendamento;
-import br.com.velarescare.model.Model.Avaliacao;
-import br.com.velarescare.model.Model.Cliente;
-import br.com.velarescare.model.Model.Estabelecimento;
-import br.com.velarescare.model.Sessao.SessaoCliente;
+import Controller.AgendamentoController;
+import Controller.AvaliacaoController;
+import Controller.ClienteController;
+import Controller.DescricaoController;
+import Controller.ServicoController;
+import Controller.SugestaoController;
+import Model.Agendamento;
+import Model.Avaliacao;
+import Model.Cliente;
+import Model.Estabelecimento;
+import Model.SessaoCliente;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -499,7 +499,7 @@ public class TesteIntegracao {
         verificar("Novo agendamento começa como PENDENTE",
                 "PENDENTE".equals(lerStatus(conexao, ag1)));
 
-        Agendamento salvo = new br.com.velarescare.model.Repository
+        Agendamento salvo = new Repository
                 .AgendamentoRepository().buscarPorId(ag1, conexao);
         verificar("Dados do agendamento persistidos corretamente",
                 salvo != null && salvo.getData().equals(amanha)
