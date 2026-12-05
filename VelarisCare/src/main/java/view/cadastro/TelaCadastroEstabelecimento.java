@@ -148,7 +148,7 @@ public class TelaCadastroEstabelecimento extends javax.swing.JFrame {
         pnlConteudo.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 0, 20));
 
         pnlFormulario.setOpaque(false);
-        pnlFormulario.setPreferredSize(new java.awt.Dimension(620, 1000));
+        pnlFormulario.setPreferredSize(new java.awt.Dimension(620, 1100));
 
         lblNomeEstabelecimento.setFont(new java.awt.Font("sansserif", 1, 13)); // NOI18N
         lblNomeEstabelecimento.setForeground(new java.awt.Color(41, 29, 57));
@@ -449,7 +449,6 @@ public class TelaCadastroEstabelecimento extends javax.swing.JFrame {
         btnVoltar.setBorder(null);
         btnVoltar.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
         btnVoltar.setMargin(new java.awt.Insets(0, 0, 0, 0));
-        btnVoltar.setPreferredSize(new java.awt.Dimension(56, 18));
         btnVoltar.addActionListener(this::btnVoltarActionPerformed);
 
         javax.swing.GroupLayout pnlFormularioLayout = new javax.swing.GroupLayout(pnlFormulario);
@@ -487,14 +486,14 @@ public class TelaCadastroEstabelecimento extends javax.swing.JFrame {
                         .addComponent(btnEnviarSugestao, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(pnlFormularioLayout.createSequentialGroup()
                         .addContainerGap()
-                        .addComponent(btnVoltar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(btnVoltar)))
                 .addGap(10, 10, 10))
         );
         pnlFormularioLayout.setVerticalGroup(
             pnlFormularioLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlFormularioLayout.createSequentialGroup()
                 .addGap(12, 12, 12)
-                .addComponent(btnVoltar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnVoltar)
                 .addGap(12, 12, 12)
                 .addGroup(pnlFormularioLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(lblNomeEstabelecimento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)

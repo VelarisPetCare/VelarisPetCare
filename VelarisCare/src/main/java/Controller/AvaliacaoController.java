@@ -17,7 +17,7 @@ import java.util.ArrayList;
  * cliente logado e se já foi concluído. Não confia só no que a tela mandou.
  */
 public class AvaliacaoController {
-
+    
     // Códigos de resposta do método cadastrarAvaliacao.
     // Ficam com nome para a tela não precisar decorar números.
     public static final int DADOS_INVALIDOS = 0;
