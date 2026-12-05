@@ -180,7 +180,6 @@ public class TelaMeusAgendamentos extends javax.swing.JFrame {
         tblAgendamentos = new javax.swing.JTable();
         btnCancelar = new view.componentes.BotaoArredondado();
         btnAvaliar = new view.componentes.BotaoArredondado();
-        lblVoltar = new javax.swing.JLabel();
         btnVoltar = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
@@ -234,18 +233,6 @@ public class TelaMeusAgendamentos extends javax.swing.JFrame {
         btnAvaliar.addActionListener(this::btnAvaliarActionPerformed);
         pnlPrincipal.add(btnAvaliar);
         btnAvaliar.setBounds(330, 380, 280, 42);
-
-        lblVoltar.setForeground(new java.awt.Color(128, 84, 172));
-        lblVoltar.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblVoltar.setText("Voltar");
-        lblVoltar.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        lblVoltar.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                lblVoltarMouseClicked(evt);
-            }
-        });
-        pnlPrincipal.add(lblVoltar);
-        lblVoltar.setBounds(30, 440, 580, 24);
 
         btnVoltar.setBackground(new java.awt.Color(242, 241, 247));
         btnVoltar.setFont(new java.awt.Font("sansserif", 1, 13)); // NOI18N
@@ -342,11 +329,6 @@ public class TelaMeusAgendamentos extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btnAvaliarActionPerformed
 
-    private void lblVoltarMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblVoltarMouseClicked
-        // Fecha somente esta janela
-        dispose();
-    }//GEN-LAST:event_lblVoltarMouseClicked
-
     private void btnVoltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVoltarActionPerformed
         // TODO add your handling code here:
         // Retorna ao menu principal sem encerrar a sessão.
@@ -359,7 +341,6 @@ public class TelaMeusAgendamentos extends javax.swing.JFrame {
     private javax.swing.JButton btnVoltar;
     private javax.swing.JLabel lblSubtitulo;
     private javax.swing.JLabel lblTitulo;
-    private javax.swing.JLabel lblVoltar;
     private javax.swing.JPanel pnlPrincipal;
     private javax.swing.JScrollPane scrAgendamentos;
     private javax.swing.JTable tblAgendamentos;

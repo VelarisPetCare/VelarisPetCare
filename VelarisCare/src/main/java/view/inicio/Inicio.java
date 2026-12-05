@@ -77,8 +77,8 @@ public class Inicio extends javax.swing.JFrame {
         pnlPrincipal.add(lblSubtitulo);
         lblSubtitulo.setBounds(30, 118, 360, 20);
 
-        btnBuscarServicos.setFont(new java.awt.Font("sansserif", 1, 14)); // NOI18N
         btnBuscarServicos.setText("Buscar serviços");
+        btnBuscarServicos.setFont(new java.awt.Font("sansserif", 1, 14)); // NOI18N
         btnBuscarServicos.setRaio(16);
         btnBuscarServicos.addActionListener(this::btnBuscarServicosActionPerformed);
         pnlPrincipal.add(btnBuscarServicos);
@@ -91,8 +91,8 @@ public class Inicio extends javax.swing.JFrame {
         pnlPrincipal.add(btnCadastrarEstabelecimento);
         btnCadastrarEstabelecimento.setBounds(60, 232, 300, 46);
 
-        btnMeusAgendamentos.setFont(new java.awt.Font("sansserif", 1, 14)); // NOI18N
         btnMeusAgendamentos.setText("Meus agendamentos");
+        btnMeusAgendamentos.setFont(new java.awt.Font("sansserif", 1, 14)); // NOI18N
         btnMeusAgendamentos.setRaio(16);
         btnMeusAgendamentos.addActionListener(this::btnMeusAgendamentosActionPerformed);
         pnlPrincipal.add(btnMeusAgendamentos);
@@ -139,13 +139,15 @@ public class Inicio extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCadastrarEstabelecimentoActionPerformed
 
     private void btnMeusAgendamentosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMeusAgendamentosActionPerformed
-        // Abre a lista de agendamentos do cliente que está logado.
-        TelaMeusAgendamentos tela = new TelaMeusAgendamentos();
+        // Cria a tela passando a referência do menu principal.
+        TelaMeusAgendamentos tela = new TelaMeusAgendamentos(this);
 
-        // Se o cliente não estiver logado, a tela já se fecha sozinha.
-        if (tela.isDisplayable()) {
-            tela.setVisible(true);
-        }
+        // Centraliza e exibe a tela de agendamentos.
+        tela.setLocationRelativeTo(null);
+        tela.setVisible(true);
+
+        // Oculta o menu principal temporariamente.
+        this.setVisible(false);
     }//GEN-LAST:event_btnMeusAgendamentosActionPerformed
 
     private void btnSairActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSairActionPerformed
