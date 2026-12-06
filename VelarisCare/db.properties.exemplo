@@ -1,5 +1,0 @@
-# Copie este arquivo com o nome db.properties (na pasta VelarisCare)
-# e coloque a senha do SEU PostgreSQL. O db.properties nao vai para o GitHub.
-url=jdbc:postgresql://localhost:5432/velariscare
-usuario=postgres
-senha=COLOQUE_SUA_SENHA_AQUI
